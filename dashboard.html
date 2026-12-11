@@ -50,7 +50,10 @@
     }
 
     /* Stat cards */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1.5rem 2rem; }
     .kpi-card { background: #fff; padding: 24px 0; display: flex; flex-direction: column; justify-content: flex-start; }
+    @media (max-width: 64em) { .kpi-row { grid-template-columns: repeat(2, auto); } }
+    @media (max-width: 30em) { .kpi-row { grid-template-columns: 1fr; } }
     .kpi-card p { margin: 0; max-width: none; }
     .kpi-value { font-family: var(--gcds-font-families-heading, "Lato", sans-serif); font-weight: 700; font-size: 29px; line-height: 40px; color: #000; }
     .kpi-label { font-family: var(--gcds-font-families-body, "Noto Sans", sans-serif); font-size: 20px; line-height: 32px; color: #595959; }
@@ -112,7 +115,7 @@
         <gcds-heading tag="h1">Dashboard</gcds-heading>
         <gcds-text margin-bottom="400">Platform health and agent coverage at a glance.</gcds-text>
 
-        <gcds-grid id="stats" columns="1fr" columns-tablet="repeat(2, 1fr)" columns-desktop="repeat(4, 1fr)" gap="300"></gcds-grid>
+        <div id="stats" class="kpi-row"></div>
 
         <div class="section-head">
           <gcds-heading tag="h2" margin-top="500" margin-bottom="200">Regional search activity</gcds-heading>
