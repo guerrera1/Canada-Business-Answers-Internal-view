@@ -99,7 +99,8 @@
     .intake { display: flex; flex-direction: column; gap: var(--gcds-spacing-100); }
     .intake-panel { display: flex; flex-direction: column; max-height: min(55vh, 520px); border: var(--gcds-border-width-sm, 1px) solid var(--gcds-border-default, #7d828b); border-radius: var(--gcds-border-radius-md, 6px); background: var(--gcds-bg-white); }
     .intake-head { display: flex; align-items: flex-start; gap: var(--gcds-spacing-50); padding: var(--gcds-spacing-150) var(--gcds-spacing-150) var(--gcds-spacing-50) var(--gcds-spacing-200); }
-    .intake-head gcds-heading { flex: 1; --gcds-heading-h2-desktop: var(--gcds-heading-h5-desktop); --gcds-heading-h2-mobile: var(--gcds-heading-h5-mobile); --gcds-heading-h2-border-height: 0px; --gcds-heading-h2-border-margin: 0px; }
+    .intake-title { flex: 1; min-width: 0; }
+    .intake-head gcds-heading { --gcds-heading-h2-desktop: var(--gcds-heading-h5-desktop); --gcds-heading-h2-mobile: var(--gcds-heading-h5-mobile); --gcds-heading-h2-border-height: 0px; --gcds-heading-h2-border-margin: 0px; }
     .intake-options { overflow-y: auto; min-height: 0; padding: 0 var(--gcds-spacing-200); }
     .intake-options gcds-checkboxes { --gcds-checkboxes-fieldset-margin: 0; }
     .intake-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gcds-spacing-100) var(--gcds-spacing-200); padding: var(--gcds-spacing-100) var(--gcds-spacing-200); border-top: var(--gcds-border-width-sm, 1px) solid var(--gcds-border-default, #7d828b); }
@@ -393,7 +394,8 @@
       { role: 'user', content: 'Can you summarize the next steps?' },
       { role: 'assistant', content: '1. Define the role, working arrangements and budget.\n2. Write an inclusive job posting and choose consistent selection criteria.\n3. Interview candidates and prepare an offer.\n4. Check applicable employment and payroll requirements.\n5. Set up equipment, access and an onboarding plan.\n\nI can go deeper on any of these. What would you like help with next? Pick the topics below, or type your own answer.' }
     ];
-    const intakeQuestion = 'What would you like help with next? Pick all that apply.';
+    const intakeQuestion = 'What would you like help with next?';
+    const intakeSub = 'Pick all that apply.';
     const intakeOptions = [
       ['posting', 'Writing the job posting', 'Inclusive wording, essential skills and a pay range', 'Job posting: list 3 to 5 essential skills and keep nice-to-haves separate. Include the pay range, whether the role is remote, and how to request accommodations. You can post for free on Job Bank.'],
       ['recruit', 'Finding candidates', 'Job Bank, college co-op offices and newcomer services', 'Finding candidates: post on Job Bank, contact college and university co-op offices, and reach out to coding bootcamps and newcomer employment services in your area.'],
@@ -411,10 +413,10 @@
       const q = state.intake;
       const options = JSON.stringify(intakeOptions.map(([id, label, hint]) => ({ id: `topic-${id}`, label, hint, value: id, checked: q.selected.includes(id) })));
       const canSend = q.selected.length || q.text.trim();
-      return `<div class="fixed-compose"><div class="fixed-compose-inner"><form class="intake" data-form="intake" aria-label="${intakeQuestion}">
+      return `<div class="fixed-compose"><div class="fixed-compose-inner"><form class="intake" data-form="intake" aria-label="${intakeQuestion} ${intakeSub}">
         <div class="intake-panel${q.collapsed ? ' collapsed' : ''}">
-          <div class="intake-head"><gcds-heading tag="h2" margin-top="0" margin-bottom="0">${intakeQuestion}</gcds-heading><gcds-button type="button" button-role="secondary" size="small" data-intake="collapse">${intakeToggle(q.collapsed)}</gcds-button><gcds-button type="button" button-role="secondary" size="small" data-intake="skip"><gcds-icon name="close" label="Skip this question"></gcds-icon></gcds-button></div>
-          <div class="intake-options" id="intake-options"><gcds-checkboxes name="topics" legend="${intakeQuestion}" hide-legend hint="Pick what you know. I’ll focus the next steps on those topics." options='${escapeText(options)}'></gcds-checkboxes></div>
+          <div class="intake-head"><div class="intake-title"><gcds-heading tag="h2" margin-top="0" margin-bottom="0">${intakeQuestion}</gcds-heading><gcds-text size="small" text-role="secondary" margin-top="0" margin-bottom="0">${intakeSub}</gcds-text></div><gcds-button type="button" button-role="secondary" size="small" data-intake="collapse">${intakeToggle(q.collapsed)}</gcds-button><gcds-button type="button" button-role="secondary" size="small" data-intake="skip"><gcds-icon name="close" label="Skip this question"></gcds-icon></gcds-button></div>
+          <div class="intake-options" id="intake-options"><gcds-checkboxes name="topics" legend="${intakeQuestion} ${intakeSub}" hide-legend hint="Pick what you know. I’ll focus the next steps on those topics." options='${escapeText(options)}'></gcds-checkboxes></div>
           <div class="intake-extra"><gcds-button type="button" button-role="secondary" size="small" data-intake="other">Something else</gcds-button><span class="unsure"><gcds-button type="button" button-role="secondary" size="small" data-intake="unsure">Not sure yet <gcds-icon name="chevron-right" margin-left="50"></gcds-icon></gcds-button><gcds-text size="small" text-role="secondary" margin-bottom="0">I’ll cover the basics for a first hire.</gcds-text></span></div>
           <div class="intake-foot"><gcds-text size="small" text-role="secondary" margin-bottom="0" class="intake-status" role="status">${intakeStatus()}</gcds-text><gcds-text size="small" text-role="secondary" margin-bottom="0" class="intake-more" aria-hidden="true"></gcds-text></div>
         </div>
