@@ -95,6 +95,24 @@
     .composer-field { position: relative; flex: 1; min-width: 0; }
     .composer-field gcds-input { display: block; --gcds-input-margin: 0; }
     .composer-placeholder { position: absolute; left: 10px; bottom: 0; height: 52px; display: flex; align-items: center; color: #595959; pointer-events: none; }
+    /* Follow-up question asked inside the composer: pick options with gcds-checkboxes and/or type in gcds-input */
+    .intake { display: flex; flex-direction: column; gap: var(--gcds-spacing-100); }
+    .intake-panel { display: flex; flex-direction: column; max-height: min(55vh, 520px); border: var(--gcds-border-width-sm, 1px) solid var(--gcds-border-default, #7d828b); border-radius: var(--gcds-border-radius-md, 6px); background: var(--gcds-bg-white); }
+    .intake-head { display: flex; align-items: flex-start; gap: var(--gcds-spacing-50); padding: var(--gcds-spacing-150) var(--gcds-spacing-150) var(--gcds-spacing-50) var(--gcds-spacing-200); }
+    .intake-head gcds-heading { flex: 1; --gcds-heading-h2-desktop: var(--gcds-heading-h5-desktop); --gcds-heading-h2-mobile: var(--gcds-heading-h5-mobile); --gcds-heading-h2-border-height: 0px; --gcds-heading-h2-border-margin: 0px; }
+    .intake-options { overflow-y: auto; min-height: 0; padding: 0 var(--gcds-spacing-200); }
+    .intake-options gcds-checkboxes { --gcds-checkboxes-fieldset-margin: 0; }
+    .intake-extra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gcds-spacing-100) var(--gcds-spacing-200); padding: var(--gcds-spacing-100) var(--gcds-spacing-200); border-top: var(--gcds-border-width-sm, 1px) solid var(--gcds-border-default, #7d828b); }
+    .intake-extra .unsure { display: flex; align-items: center; gap: var(--gcds-spacing-100); }
+    .intake-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--gcds-spacing-100); padding: var(--gcds-spacing-75) var(--gcds-spacing-200); border-top: var(--gcds-border-width-sm, 1px) solid var(--gcds-border-default, #7d828b); }
+    .intake gcds-text { margin: 0; }
+    .intake-panel.collapsed .intake-options, .intake-panel.collapsed .intake-extra, .intake-panel.collapsed .intake-foot { display: none; }
+    .intake-panel.collapsed .intake-head { padding-bottom: var(--gcds-spacing-150); }
+    .intake-answers { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gcds-spacing-75); }
+    .intake-answers:empty { display: none; }
+    .intake-answers gcds-tag { --gcds-tag-text-max-width: none; }
+    .intake-keys { margin: var(--gcds-spacing-75) 0 0; text-align: center; }
+    @media (max-width: 767px) { .intake-keys { display: none; } }
     .chips { display: flex; flex-wrap: wrap; gap: var(--gcds-spacing-150); margin: var(--gcds-spacing-200) 0; }
     .chip { font-size: 18px; padding: var(--gcds-spacing-100) var(--gcds-spacing-175); background: white; border: 1px solid #aaa; border-radius: 5px; color: #555; text-align: left; }
     .suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gcds-spacing-100); margin-bottom: var(--gcds-spacing-100); font-size: 16px; }
@@ -373,8 +391,76 @@
       { role: 'user', content: 'What would a good first week look like?' },
       { role: 'assistant', content: 'Before the first day, arrange the developer’s equipment, accounts and access. Introduce the team, explain how you communicate and review work, and assign a small, well-scoped task. Schedule time for questions and regular check-ins so the new employee can get support.' },
       { role: 'user', content: 'Can you summarize the next steps?' },
-      { role: 'assistant', content: '1. Define the role, working arrangements and budget.\n2. Write an inclusive job posting and choose consistent selection criteria.\n3. Interview candidates and prepare an offer.\n4. Check applicable employment and payroll requirements.\n5. Set up equipment, access and an onboarding plan.' }
+      { role: 'assistant', content: '1. Define the role, working arrangements and budget.\n2. Write an inclusive job posting and choose consistent selection criteria.\n3. Interview candidates and prepare an offer.\n4. Check applicable employment and payroll requirements.\n5. Set up equipment, access and an onboarding plan.\n\nI can go deeper on any of these. What would you like help with next? Pick the topics below, or type your own answer.' }
     ];
+    const intakeQuestion = 'What would you like help with next? Pick all that apply.';
+    const intakeOptions = [
+      ['posting', 'Writing the job posting', 'Inclusive wording, essential skills and a pay range', 'Job posting: list 3 to 5 essential skills and keep nice-to-haves separate. Include the pay range, whether the role is remote, and how to request accommodations. You can post for free on Job Bank.'],
+      ['recruit', 'Finding candidates', 'Job Bank, college co-op offices and newcomer services', 'Finding candidates: post on Job Bank, contact college and university co-op offices, and reach out to coding bootcamps and newcomer employment services in your area.'],
+      ['subsidies', 'Wage subsidies and grants', 'Programs that can cover part of a junior salary', 'Wage subsidies: look at Canada Summer Jobs and the Student Work Placement Program if you hire a student, and Youth Employment and Skills Strategy programs for young people facing barriers. Eligibility and intake dates vary.'],
+      ['payroll', 'Payroll and deductions', 'Payroll account, CPP, EI and income tax', 'Payroll: open a payroll program account with the Canada Revenue Agency before the first pay. Then withhold and remit CPP contributions, EI premiums and income tax. The CRA payroll deductions online calculator can help.'],
+      ['standards', 'Employment standards', 'Hours, overtime, vacation and termination rules', 'Employment standards: most businesses follow the rules of the province or territory where the employee works. Check minimum wage, hours of work, overtime, vacation pay and termination notice.'],
+      ['international', 'Hiring from outside Canada', 'Work permits and Labour Market Impact Assessments', 'Hiring from outside Canada: most foreign workers need a work permit, and many employers need a positive Labour Market Impact Assessment first. Check Immigration, Refugees and Citizenship Canada guidance before you make an offer.']
+    ];
+    const newIntake = () => ({ selected: [], text: '', collapsed: false });
+    const intakeLabel = id => intakeOptions.find(option => option[0] === id)[1];
+    const intakeTags = () => state.intake.selected.length ? `<gcds-text size="small" text-role="secondary" margin-bottom="0">Your answers:</gcds-text>${state.intake.selected.map(id => `<gcds-tag size="small">${escapeText(intakeLabel(id))}</gcds-tag>`).join('')}` : '';
+    const intakeStatus = () => state.intake.selected.length ? `${state.intake.selected.length} of ${intakeOptions.length} selected. Add details below if you like.` : 'Select one or more, or type your own answer.';
+    const intakeToggle = collapsed => `<gcds-icon name="${collapsed ? 'chevron-up' : 'chevron-down'}" label="${collapsed ? 'Show options' : 'Hide options'}"></gcds-icon>`;
+    function intakeComposer() {
+      const q = state.intake;
+      const options = JSON.stringify(intakeOptions.map(([id, label, hint]) => ({ id: `topic-${id}`, label, hint, value: id, checked: q.selected.includes(id) })));
+      const canSend = q.selected.length || q.text.trim();
+      return `<div class="fixed-compose"><div class="fixed-compose-inner"><form class="intake" data-form="intake" aria-label="${intakeQuestion}">
+        <div class="intake-panel${q.collapsed ? ' collapsed' : ''}">
+          <div class="intake-head"><gcds-heading tag="h2" margin-top="0" margin-bottom="0">${intakeQuestion}</gcds-heading><gcds-button type="button" button-role="secondary" size="small" data-intake="collapse">${intakeToggle(q.collapsed)}</gcds-button><gcds-button type="button" button-role="secondary" size="small" data-intake="skip"><gcds-icon name="close" label="Skip this question"></gcds-icon></gcds-button></div>
+          <div class="intake-options" id="intake-options"><gcds-checkboxes name="topics" legend="${intakeQuestion}" hide-legend hint="Pick what you know. I’ll focus the next steps on those topics." options='${escapeText(options)}'></gcds-checkboxes></div>
+          <div class="intake-extra"><gcds-button type="button" button-role="secondary" size="small" data-intake="other">Something else</gcds-button><span class="unsure"><gcds-button type="button" button-role="secondary" size="small" data-intake="unsure">Not sure yet <gcds-icon name="chevron-right" margin-left="50"></gcds-icon></gcds-button><gcds-text size="small" text-role="secondary" margin-bottom="0">I’ll cover the basics for a first hire.</gcds-text></span></div>
+          <div class="intake-foot"><gcds-text size="small" text-role="secondary" margin-bottom="0" class="intake-status" role="status">${intakeStatus()}</gcds-text><gcds-text size="small" text-role="secondary" margin-bottom="0" class="intake-more" aria-hidden="true"></gcds-text></div>
+        </div>
+        <div class="intake-answers">${intakeTags()}</div>
+        <div class="composer"><div class="composer-field"><gcds-input input-id="intake-text" name="intake-text" label="Your answer" hide-label maxlength="4000" value="${escapeText(q.text)}"></gcds-input><span class="composer-placeholder" aria-hidden="true" ${q.text ? 'hidden' : ''}>${q.selected.length ? 'Add details (optional)' : 'Type your own answer'}</span></div><gcds-button type="submit" ${canSend ? '' : 'disabled'}>Send</gcds-button></div>
+      </form><gcds-text size="small" text-role="secondary" margin-bottom="0" class="intake-keys" aria-hidden="true">Tab to move · Space to select · Enter to send · Esc to skip</gcds-text>${disclaimer}</div></div>`;
+    }
+    function syncIntake() {
+      const form = app.querySelector('form[data-form="intake"]');
+      if (!form || !state.intake) return;
+      const q = state.intake;
+      form.querySelector('.intake-answers').innerHTML = intakeTags();
+      const placeholder = form.querySelector('.composer-placeholder');
+      placeholder.textContent = q.selected.length ? 'Add details (optional)' : 'Type your own answer';
+      placeholder.hidden = !!q.text;
+      form.querySelector('.intake-status').textContent = intakeStatus();
+      form.querySelector('gcds-button[type="submit"]').disabled = !(q.selected.length || q.text.trim());
+    }
+    function updateIntakeMore() {
+      const list = app.querySelector('.intake-options');
+      const more = app.querySelector('.intake-more');
+      const items = list?.querySelector('gcds-checkboxes')?.shadowRoot?.querySelectorAll('.gcds-checkbox');
+      if (!list || !more || !items) return;
+      const bottom = list.getBoundingClientRect().bottom;
+      const hidden = [...items].filter(item => { const box = item.getBoundingClientRect(); return box.top + box.height / 2 > bottom; }).length;
+      more.textContent = hidden ? `↓ Scroll · ${hidden} more ${hidden === 1 ? 'option' : 'options'}` : '';
+    }    function answerIntake(answer, reply) {
+      state.intake = null;
+      state.messages.push({ role: 'user', content: answer });
+      respondAfterDelay(() => state.messages.push({ role: 'assistant', content: reply }));
+    }
+    function submitIntake() {
+      const q = state.intake;
+      const text = q.text.trim();
+      if (!q.selected.length && !text) return;
+      const labels = q.selected.map(intakeLabel);
+      const answer = [labels.join(', '), text].filter(Boolean).join('. ');
+      const parts = intakeOptions.filter(option => q.selected.includes(option[0])).map(option => option[3]);
+      if (text) parts.push(`You also mentioned: “${text}”. Ask me a follow-up question about it below and I’ll go into the details.`);
+      answerIntake(answer, `Here’s where to focus next.\n\n${parts.join('\n\n')}`);
+    }
+    function skipIntake() {
+      state.intake = null;
+      render();
+      app.querySelector('gcds-input[name="question"]')?.focus();
+    }
     const incorporateQuestion = 'Should I incorporate or stay a sole proprietor in Ontario?';
     const incorporateAnswers = {
       [incorporateQuestion]: 'It depends on your income, your risk and your plans for growth.\n\nSole proprietorship\n• Simple and inexpensive to start. If you operate under a name other than your own, register the business name with the Ontario Business Registry.\n• Business income is taxed at your personal tax rates.\n• You are personally responsible for the business’s debts and legal obligations.\n\nCorporation\n• A separate legal entity, which generally limits your personal liability.\n• Eligible active business income may qualify for the small business deduction, which lowers the tax rate on the first $500,000.\n• More paperwork and cost, such as incorporation fees, annual returns, a separate tax return and corporate records.\n\nMany owners start as a sole proprietor and incorporate when profits grow beyond what they need to live on, or when their liability risk increases. An accountant or lawyer can help you decide based on your situation.',
@@ -394,7 +480,9 @@
         ? bubble(message.content)
         : `<div class="response"><span class="visually-hidden">Assistant: </span><gcds-text margin-bottom="0" class="chat-message">${escapeText(message.content)}</gcds-text>${feedback(`message-${index}`)}</div>`).join('');
       const error = state.error ? `<div class="chat-error" role="alert"><gcds-text margin-bottom="0">${escapeText(state.error)}</gcds-text> ${state.messages.at(-1)?.role === 'user' ? button('Retry','retry-chat') : ''}</div>` : '';
-      return `<div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}      ${error}</div>${composer(true, incorporateSuggestions())}`;
+      const hiringQuestionOpen = state.page === 'hiring' && !state.busy && state.messages.length === hiringMessages.length;
+      const reopen = hiringQuestionOpen && !state.intake ? `<div class="suggestions"><gcds-button type="button" button-role="secondary" size="small" data-intake="reopen">Pick topics to cover next</gcds-button></div>` : '';
+      return `<div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}      ${error}</div>${hiringQuestionOpen && state.intake ? intakeComposer() : composer(true, incorporateSuggestions() || reopen)}`;
     }
     function roadmaps() {
       return `<div class="page compact"><gcds-heading tag="h1">Roadmaps</gcds-heading><gcds-text margin-bottom="0">Roadmaps outline a detailed step by step guide to achieve your business goals.</gcds-text><div class="action-line">${button('Create new roadmap','create-roadmap','btn green')}</div><div class="card row"><div><strong>Expanding into Quebec</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Completed 1 of 4 steps<br>Last updated today</gcds-text></div>${button('Open','overview')}</div><div class="card row"><div><strong>Incorporating my business</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Completed 0 of 6 steps<br>Last updated on July 22nd, 2026</gcds-text></div>${button('Open','overview')}</div></div>${composer(true)}`;
@@ -503,6 +591,7 @@
       }
       clearTimeout(render.releaseHeight);
       render.releaseHeight = setTimeout(() => { app.style.minHeight = ''; }, 1000);
+      if (app.querySelector('.intake-options')) requestAnimationFrame(updateIntakeMore);
     }
     function resetConversation() {
       state.requestId++;
@@ -515,6 +604,7 @@
       state.sampleConversation = false;
       state.fundingSample = false;
       state.fundingStep = false;
+      state.intake = null;
     }
     function scrollAddressChatToEnd() {
       const chat = app.querySelector('.chat');
@@ -673,6 +763,7 @@
         resetConversation();
         state.messages = hiringMessages.map(message => ({ ...message }));
         state.sampleConversation = true;
+        state.intake = newIntake();
       }
       if (action === 'address') state.addressNotice = '';
       if (action === 'sign-in') { state.signed = true; state.page = 'home'; state.tab = 'question'; state.activeSidebar = 'nav:home'; }
@@ -695,9 +786,47 @@
       event.preventDefault();
       const form = event.target;
       if (form.dataset.form === 'question') ask(String(new FormData(form).get('question') || ''));
+      else if (form.dataset.form === 'intake') submitIntake();
       else if (form.dataset.form === 'roadmap') { state.page = 'overview'; render(); scrollPageTo(0); }
     });
-    document.addEventListener('gcdsInput', event => {
+    document.addEventListener('click', event => {
+      const control = event.target.closest('[data-intake]');
+      if (!control) return;
+      if (control.dataset.intake === 'reopen') {
+        state.intake = newIntake();
+        render();
+        app.querySelector('gcds-checkboxes[name="topics"]')?.componentOnReady().then(el => el.shadowRoot.querySelector('input')?.focus());
+        return;
+      }
+      const q = state.intake;
+      if (!q) return;
+      const kind = control.dataset.intake;
+      if (kind === 'skip') skipIntake();
+      else if (kind === 'unsure') answerIntake('Not sure yet', `That’s fine. For a first hire, these three usually matter most.\n\n${intakeOptions.filter(option => ['posting', 'payroll', 'standards'].includes(option[0])).map(option => option[3]).join('\n\n')}`);
+      else if (kind === 'other') app.querySelector('gcds-input[name="intake-text"]').focus();
+      else if (kind === 'collapse') {
+        q.collapsed = !q.collapsed;
+        app.querySelector('.intake-panel').classList.toggle('collapsed', q.collapsed);
+        control.innerHTML = intakeToggle(q.collapsed);
+        if (!q.collapsed) requestAnimationFrame(updateIntakeMore);
+      }
+    });
+    document.addEventListener('gcdsChange', event => {
+      if (!state.intake || !event.target.matches?.('gcds-checkboxes[name="topics"]')) return;
+      const value = [].concat(event.target.value || []);
+      state.intake.selected = intakeOptions.map(option => option[0]).filter(id => value.includes(id));
+      syncIntake();
+    });
+    document.addEventListener('scroll', event => { if (event.target.classList?.contains('intake-options')) updateIntakeMore(); }, true);
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !state.intake || !event.target.closest?.('form[data-form="intake"]')) return;
+      event.preventDefault();
+      skipIntake();
+    });    document.addEventListener('gcdsInput', event => {
+      if (event.target.matches('gcds-input[name="intake-text"]') && state.intake) {
+        state.intake.text = event.detail;
+        syncIntake();
+      }
       if (event.target.matches('gcds-input[name="question"]')) {
         const form = event.target.closest('form');
         form.querySelector('.composer-placeholder').hidden = event.detail.length > 0;
