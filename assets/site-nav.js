@@ -7,6 +7,8 @@
   };
   // GCDS underlines top-nav links by default; show the underline on hover only.
   const topNavLinkSheet = sheet('.gcds-nav-link--topnav:not(:hover) { text-decoration-line: none; }');
+  // Dropdown triggers underline on hover; an atomic inline box keeps the chevron glyph out of the underline.
+  const chevronSheet = sheet('.gcds-icon { display: inline-block; }');
   // Make the brand row full width to match the top nav, with the signature and language toggle on one row.
   const headerSheet = sheet(`
     .brand__container { max-width: none; width: calc(100% - 3rem); grid-template-areas: "signature toggle"; grid-template-columns: 1fr auto; align-items: center; }
@@ -22,6 +24,12 @@
   };
 
   document.querySelectorAll('gcds-top-nav gcds-nav-link').forEach(el => adopt(el, topNavLinkSheet));
+  document.querySelectorAll('gcds-top-nav gcds-nav-group').forEach(async group => {
+    await customElements.whenDefined('gcds-nav-group');
+    await group.componentOnReady?.();
+    const icon = group.shadowRoot?.querySelector('gcds-icon');
+    if (icon) adopt(icon, chevronSheet);
+  });
 
   const header = document.querySelector('gcds-header');
   if (header) {
