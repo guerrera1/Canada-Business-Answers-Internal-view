@@ -475,13 +475,24 @@
       if (text) parts.push(`You also mentioned: “${text}”. Ask me a follow-up question about it below and I’ll go into the details.`);
       answerIntake(answer, `Here’s where to focus next.\n\n${parts.join('\n\n')}`);
     }
-    function animateIntake(form, from) {
+    function animateIntake(form, from, pinToBottom = false) {
       form.getAnimations().forEach(animation => animation.cancel());
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      form.animate([
+      const scroller = pageScroller();
+      const keepBottom = () => { scroller.scrollTop = scroller.scrollHeight; };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (pinToBottom) keepBottom();
+        return;
+      }
+      const animation = form.animate([
         { height: `${from}px`, overflow: 'clip' },
         { height: `${form.offsetHeight}px`, overflow: 'clip' }
       ], { duration: 200, easing: 'ease-out' });
+      if (pinToBottom) {
+        const observer = new ResizeObserver(keepBottom);
+        observer.observe(form);
+        animation.onfinish = () => { observer.disconnect(); keepBottom(); };
+        animation.oncancel = () => observer.disconnect();
+      }
     }
     function skipIntake() {
       const form = app.querySelector('.intake');
@@ -863,11 +874,13 @@
       else if (kind === 'collapse') {
         const form = control.closest('.intake');
         const height = form.offsetHeight;
+        const scroller = pageScroller();
+        const atBottom = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 1;
         q.collapsed = !q.collapsed;
         app.querySelector('.intake-options').hidden = q.collapsed;
         app.querySelector('.intake-title gcds-text').textContent = intakeStatus(q);
         control.textContent = q.collapsed ? 'Expand' : 'Minimize';
-        animateIntake(form, height);
+        animateIntake(form, height, atBottom);
       }
     });
     document.addEventListener('gcdsChange', event => {
