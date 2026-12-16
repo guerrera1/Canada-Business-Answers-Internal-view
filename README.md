@@ -38,3 +38,9 @@ from the official CDN, so an internet connection is required.
 
 For optional OpenAI chat, follow the API key instructions in [RUN.txt](RUN.txt).
 Do not commit or share API keys.
+
+Choose **Build a roadmap for my business** below the chat box to start a new conversation.
+City suggestions come from [GeoNames cities1000](https://download.geonames.org/export/dump/)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local list
+keeps Canadian place names, adds province or territory abbreviations and removes
+duplicates. You can also enter a location that isn't listed.
