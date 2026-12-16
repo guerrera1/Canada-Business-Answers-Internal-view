@@ -93,15 +93,23 @@
     .tab.selected { background: var(--gcds-color-grayscale-0); border: var(--gcds-border-width-md) solid var(--gcds-color-grayscale-100); border-bottom: 0; box-shadow: 0 var(--gcds-border-width-xl) 0 calc(var(--gcds-border-width-md) * -1) var(--gcds-color-grayscale-0); padding: var(--gcds-spacing-225) var(--gcds-spacing-150) var(--gcds-spacing-175); margin: 0; font-weight: 700; text-decoration: none; }
     @media (hover: hover) { .tab:hover:not(:focus-visible) { background: var(--gcds-color-grayscale-50); } }
     .tab:active { color: var(--gcds-focus-text); }
-    .composer { display: flex; align-items: flex-end; gap: var(--gcds-spacing-100); background: white; }
+    .composer { display: flex; align-items: center; gap: var(--gcds-spacing-100); background: white; padding: var(--gcds-spacing-100); border: 1px solid #737373; border-radius: 12px; box-shadow: 0 2px 8px rgb(0 0 0 / 8%); }
+    .composer:has(gcds-input:focus-within) { border-color: var(--gcds-input-focus-border); outline: var(--gcds-input-outline-width) solid var(--gcds-input-focus-border); outline-offset: 2px; }
+    .composer gcds-input { --gcds-label-margin: 0; --gcds-input-border-width: 0; --gcds-input-padding: 0 0 0 var(--gcds-spacing-150); --gcds-input-outline-width: 0; --gcds-input-focus-box-shadow: none; }
+    .composer gcds-button { --gcds-button-padding: 8px 14px; --gcds-button-mobile-width: fit-content; --gcds-button-mobile-margin: 0; }
+    .composer gcds-button::part(button) { min-width: 80px; min-height: 48px; }
     .composer-field { position: relative; flex: 1; min-width: 0; }
     .composer-field gcds-input { display: block; --gcds-input-margin: 0; }
-    .composer-placeholder { position: absolute; left: 10px; bottom: 0; height: 52px; display: flex; align-items: center; color: #595959; pointer-events: none; }
+    .composer-placeholder { position: absolute; left: var(--gcds-spacing-150); right: 0; bottom: 0; height: 48px; display: flex; align-items: center; color: #595959; pointer-events: none; }
+    .composer .composer-field { container-type: inline-size; }
+    @container (max-width: 330px) {
+      .composer .composer-placeholder { font-size: 1rem; line-height: 1.25; }
+    }
     /* Follow-up question asked inside the composer: pick options with gcds-checkboxes and/or type in gcds-input */
-    .intake { max-height: calc(100dvh - 5rem); overflow-y: auto; border: 1px solid var(--gcds-border-default, #7d828b); border-radius: var(--gcds-border-radius-md, 6px); padding: 14px 8px 14px 20px; container-type: inline-size; }
+    .intake { max-height: calc(100dvh - 5rem); overflow-y: auto; border: 1px solid var(--gcds-border-default, #7d828b); border-radius: var(--gcds-border-radius-md, 6px); padding: 14px 8px var(--gcds-spacing-100) 20px; container-type: inline-size; }
     .intake-head, .intake-custom, .intake-foot, .intake-pages, .intake-actions { display: flex; align-items: center; gap: var(--gcds-spacing-150); }
     .intake-head { align-items: flex-start; }
-    .intake:has(.intake-options[hidden]) { padding-block: 11px; }
+    .intake:has(.intake-options[hidden]) { padding-top: var(--gcds-spacing-100); }
     .intake-head:has(+ [hidden]) { align-items: center; }
     .intake-title { flex: 1; min-width: 0; }
     .intake-title gcds-heading { --gcds-heading-h2-desktop: var(--gcds-checkbox-legend-font-desktop); --gcds-heading-h2-mobile: var(--gcds-checkbox-legend-font-mobile); --gcds-heading-h2-border-height: 0px; --gcds-heading-h2-border-margin: 0px; --gcds-heading-text: var(--gcds-text-primary); }
@@ -317,7 +325,7 @@
       : `<gcds-button type="button" size="small" button-role="${css.includes('green') ? 'start' : css.includes('secondary') ? 'secondary' : 'primary'}" data-action="${action}">${label}</gcds-button>`;
     const disclaimer = '<gcds-text margin-bottom="0" text-role="secondary" size="small" character-limit="false" class="disclaimer">AI can make mistakes. Always check your answers.</gcds-text>';
     const feedback = (id, sampleRef = false) => `<div class="feedback" data-feedback-id="${id}"><gcds-text margin-bottom="0" size="small" text-role="secondary">Was this helpful?</gcds-text> ${button('Yes','feedback-yes')} ${button('No','feedback-no')} ${sampleRef ? '<gcds-text margin-bottom="0" size="small" text-role="secondary">Example ref. CBA-24Q7-K9M</gcds-text>' : ''}${state.feedback[id] ? '<gcds-text margin-bottom="0" size="small" text-role="secondary" role="status">Thanks for your feedback. (Prototype only.)</gcds-text>' : ''}</div>`;
-    const composer = (fixed = false, suggestions = '') => `<div class="${fixed ? 'fixed-compose' : ''}"><div class="${fixed ? 'fixed-compose-inner' : ''}">${suggestions}<form class="composer" data-form="question"><div class="composer-field"><gcds-input input-id="question" name="question" label="Ask anything about your business" hide-label maxlength="4000" ${state.busy ? 'disabled' : ''}></gcds-input><span class="composer-placeholder" aria-hidden="true">Ask anything about your business</span></div><gcds-button type="submit" disabled>${state.busy ? 'Sending…' : 'Send'}</gcds-button></form>${fixed ? disclaimer : ''}</div></div>`;
+    const composer = (fixed = false, suggestions = '') => `<div class="${fixed ? 'fixed-compose' : ''}"><div class="${fixed ? 'fixed-compose-inner' : ''}">${suggestions}<form class="composer" data-form="question"><div class="composer-field"><gcds-input input-id="question" name="question" label="Ask anything about your business" hide-label maxlength="4000" ${state.busy ? 'disabled' : ''}></gcds-input><span class="composer-placeholder" aria-hidden="true">Ask anything about your business</span></div><gcds-button type="submit" ${state.busy ? 'disabled' : ''}>${state.busy ? 'Sending…' : 'Send'}</gcds-button></form>${fixed ? disclaimer : ''}</div></div>`;
     const chips = labels => `<div class="chips">${labels.map(x => `<button class="chip" data-query="${escapeText(x)}">${escapeText(x)}</button>`).join('')}</div>`;
     const roadmapForm = () => `<form class="roadmap-form" data-form="roadmap"><gcds-select select-id="goal" name="goal" label="Your goal" default-value="Choose a goal"><option>Find funding</option><option>Start a business</option><option>Grow a business</option></gcds-select><gcds-input input-id="business" name="business" label="Type of business"></gcds-input><gcds-input input-id="location" name="location" label="City or town"></gcds-input><gcds-select select-id="stage" name="stage" label="Business stage" default-value="Choose a stage"><option>Starting up</option><option>Operating</option></gcds-select><gcds-button type="submit" size="small">Build roadmap</gcds-button></form>`;
     const actionTabs = selected => `<nav class="tabs" aria-label="Choose an action"><ul><li><button type="button" aria-pressed="${selected === 'question'}" class="tab ${selected === 'question' ? 'selected' : ''}" data-action="question-tab">Ask a question</button></li><li><button type="button" aria-pressed="${selected === 'roadmap'}" class="tab ${selected === 'roadmap' ? 'selected' : ''}" data-action="roadmap-tab">Build a roadmap</button></li></ul></nav>`;
@@ -424,7 +432,7 @@
     ];
     const topicsPerPage = 3;
     const intakePages = Math.ceil(intakeOptions.length / topicsPerPage);
-    const newIntake = () => ({ selected: [], text: '', custom: false, collapsed: false, page: 1 });
+    const newIntake = composerHeight => ({ selected: [], text: '', custom: false, collapsed: false, page: 1, composerHeight });
     const intakeLabel = id => intakeOptions.find(option => option[0] === id)[1];
     function pageTopics(q) {
       return intakeOptions.slice((q.page - 1) * topicsPerPage, q.page * topicsPerPage);
@@ -486,10 +494,28 @@
       if (text) parts.push(`You also mentioned: “${text}”. Ask me a follow-up question about it below and I’ll go into the details.`);
       answerIntake(answer, `Here’s where to focus next.\n\n${parts.join('\n\n')}`);
     }
+    function animateIntake(form, from, to, onFinish) {
+      form.getAnimations().forEach(animation => animation.cancel());
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        onFinish?.();
+        return;
+      }
+      const animation = form.animate([
+        { height: `${from}px`, overflow: 'clip', opacity: 1 },
+        { height: `${to ?? form.offsetHeight}px`, overflow: 'clip', opacity: onFinish ? 0 : 1 }
+      ], { duration: 200, easing: 'ease-out' });
+      animation.onfinish = onFinish;
+    }
     function skipIntake() {
-      state.intake = null;
-      render();
-      app.querySelector('gcds-input[name="question"]')?.focus();
+      const form = app.querySelector('.intake');
+      if (!form || form.inert) return;
+      form.inert = true;
+      animateIntake(form, form.offsetHeight, state.intake.composerHeight, () => {
+        if (!form.isConnected) return;
+        state.intake = null;
+        render();
+        app.querySelector('gcds-input[name="question"]')?.focus({ preventScroll: true });
+      });
     }
     const incorporateQuestion = 'Should I incorporate or stay a sole proprietor in Ontario?';
     const incorporateAnswers = {
@@ -813,7 +839,11 @@
     document.addEventListener('submit', event => {
       event.preventDefault();
       const form = event.target;
-      if (form.dataset.form === 'question') ask(String(new FormData(form).get('question') || ''));
+      if (form.dataset.form === 'question') {
+        const question = String(new FormData(form).get('question') || '');
+        if (!question.trim()) form.querySelector('gcds-input').focus({ preventScroll: true });
+        else ask(question);
+      }
       else if (form.dataset.form === 'intake') submitIntake();
       else if (form.dataset.form === 'roadmap') { state.page = 'overview'; render(); scrollPageTo(0); }
     });
@@ -821,9 +851,16 @@
       const control = event.target.closest('[data-intake]');
       if (!control) return;
       if (control.dataset.intake === 'reopen') {
-        state.intake = newIntake();
+        const suggestions = control.closest('.suggestions');
+        const composer = suggestions.nextElementSibling;
+        state.intake = newIntake(composer.getBoundingClientRect().bottom - suggestions.getBoundingClientRect().top);
         render();
-        app.querySelector('gcds-checkboxes[name="topics"]')?.componentOnReady().then(el => el.shadowRoot.querySelector('input')?.focus());
+        const form = app.querySelector('.intake');
+        form.querySelector('[name="topics"]').componentOnReady().then(el => {
+          if (!form.isConnected || form.inert) return;
+          el.shadowRoot.querySelector('input')?.focus({ preventScroll: true });
+          animateIntake(form, state.intake.composerHeight);
+        });
         return;
       }
       const q = state.intake;
@@ -841,10 +878,13 @@
         requestAnimationFrame(() => group.shadowRoot.querySelector('input')?.focus());
       }
       else if (kind === 'collapse') {
+        const form = control.closest('.intake');
+        const height = form.offsetHeight;
         q.collapsed = !q.collapsed;
         app.querySelector('.intake-options').hidden = q.collapsed;
         app.querySelector('.intake-title gcds-text').textContent = intakeStatus(q);
         control.textContent = q.collapsed ? 'Expand' : 'Minimize';
+        animateIntake(form, height);
       }
     });
     document.addEventListener('gcdsChange', event => {
@@ -875,7 +915,6 @@
       if (event.target.matches('gcds-input[name="question"]')) {
         const form = event.target.closest('form');
         form.querySelector('.composer-placeholder').hidden = event.detail.length > 0;
-        form.querySelector('gcds-button[type="submit"]').disabled = !event.detail.trim();
       }
     });
     document.querySelector('#app-name').addEventListener('click', () => { cancelPendingReply(); resetConversation(); state.page = 'home'; state.tab = 'question'; state.feedback = {}; state.activeSidebar = 'nav:home'; render(); });
