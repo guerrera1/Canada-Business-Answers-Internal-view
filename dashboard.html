@@ -7,6 +7,7 @@
   <link id="gcds-styles" rel="stylesheet" href="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.css">
   <script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.esm.js"></script>
   <link rel="stylesheet" href="assets/site-nav.css?v=2">
+  <link rel="stylesheet" href="assets/regions.css">
   <style>
     :root { --cba-border: #7d828b; --cba-navy: #26374a; color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; }
     body { margin: 0; }
@@ -174,7 +175,13 @@
     ];
 
     const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-    const navItem = (icon, label) => `<gcds-nav-link href="#" title="${escape(label)}"><span class="nav-item">${icons[icon]}<span class="nav-label">${escape(label)}</span></span></gcds-nav-link>`;
+    const byRegion = new URLSearchParams(location.search).get('report') === 'region';
+    const regionUrl = 'dashboard.html?report=region';
+    const navItem = (icon, label) => {
+      const href = icon === 'map' ? regionUrl : icon === 'dashboard' ? 'dashboard.html' : '#';
+      const current = byRegion ? icon === 'map' : icon === 'dashboard';
+      return `<gcds-nav-link href="${href}" title="${escape(label)}" ${current ? 'current' : ''}><span class="nav-item">${icons[icon]}<span class="nav-label">${escape(label)}</span></span></gcds-nav-link>`;
+    };
 
     const sidebar = document.querySelector('#sidebar');
     const sideNav = document.querySelector('#admin-nav');
@@ -186,27 +193,41 @@
       toggle.setAttribute('aria-expanded', String(navOpen));
       toggle.setAttribute('aria-label', navOpen ? 'Collapse navigation' : 'Expand navigation');
       sideNav.innerHTML = navOpen
-        ? `<gcds-nav-link href="#" slot="home">Dashboard</gcds-nav-link>${navSections.map(([group, items]) =>
+        ? `<gcds-nav-link href="dashboard.html" slot="home" ${byRegion ? '' : 'current'}>Dashboard</gcds-nav-link>${navSections.map(([group, items]) =>
             `<gcds-nav-group menu-label="${escape(group)}" open-trigger="${escape(group)}" open>${items.map(([icon, label]) => navItem(icon, label)).join('')}</gcds-nav-group>`).join('')}`
         : `<span slot="home" hidden></span>${navItem('dashboard', 'Dashboard')}${navSections.flatMap(([, items]) => items).map(([icon, label]) => navItem(icon, label)).join('')}`;
     }
     toggle.addEventListener('click', () => { navOpen = !navOpen; renderSidebar(); });
     renderSidebar();
 
-    document.querySelector('#stats').innerHTML = stats.map(([label, value]) =>
+    const statCards = items => items.map(([label, value]) =>
       `<div class="kpi-card"><p class="kpi-value">${value}</p><p class="kpi-label">${escape(label)}</p></div>`).join('');
 
-    document.querySelector('#locked-text').insertAdjacentHTML('afterbegin', icons.lock);
+    if (byRegion) {
+      document.title = 'Requests by region – Canada Business Answers Hub';
+      const main = document.querySelector('.main-inner');
+      main.textContent = 'Loading regional report…';
+      import('./assets/regions.js').then(report => report.render(main, statCards)).catch(error => {
+        main.textContent = 'The regional report could not load. Refresh the page to try again.';
+        console.error(error);
+      });
+    } else {
+      renderOverview();
+    }
 
-    document.querySelector('#agents').innerHTML = agents.map(a => `
-      <gcds-card card-title="${escape(a.name)}" card-title-tag="h3" href="#agents/${a.name.toLowerCase().replace(/\s+/g, '-')}"${a.badge ? ` badge="${escape(a.badge)}"` : ''}>
-        <div class="agent-body">
-          <p class="eyebrow">Indexed records</p>
-          <p class="count">${a.records}</p>
-          ${a.extra ? `<p class="meta"><span class="note">${escape(a.extra)}</span></p>` : ''}
-          <p class="meta">Last updated: ${a.updated ?? '—'} ${a.note ? `<span class="note">${escape(a.note)}</span>` : ''}</p>
-        </div>
-      </gcds-card>`).join('');
+    function renderOverview() {
+      document.querySelector('#stats').innerHTML = statCards(stats);
+      document.querySelector('#locked-text').insertAdjacentHTML('afterbegin', icons.lock);
+      document.querySelector('#agents').innerHTML = agents.map(a => `
+        <gcds-card card-title="${escape(a.name)}" card-title-tag="h3" href="#agents/${a.name.toLowerCase().replace(/\s+/g, '-')}"${a.badge ? ` badge="${escape(a.badge)}"` : ''}>
+          <div class="agent-body">
+            <p class="eyebrow">Indexed records</p>
+            <p class="count">${a.records}</p>
+            ${a.extra ? `<p class="meta"><span class="note">${escape(a.extra)}</span></p>` : ''}
+            <p class="meta">Last updated: ${a.updated ?? '—'} ${a.note ? `<span class="note">${escape(a.note)}</span>` : ''}</p>
+          </div>
+        </gcds-card>`).join('');
+    }
   </script>
 </body>
 </html>
