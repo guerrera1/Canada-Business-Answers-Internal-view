@@ -113,6 +113,9 @@
     .intake-head { align-items: flex-start; }
     .intake:has(.intake-options[hidden]) { padding-top: var(--gcds-spacing-100); }
     .intake-head:has(+ [hidden]) { align-items: center; }
+    .intake .link { font-size: 1.125rem; min-height: 40px; }
+    .intake .link + gcds-button { margin-inline-start: var(--gcds-spacing-100); }
+    .intake-head:has(+ .intake-options:not([hidden])) [data-intake="skip"] { display: none; }
     .intake-title { flex: 1; min-width: 0; }
     .intake-title gcds-heading { --gcds-heading-h2-desktop: var(--gcds-checkbox-legend-font-desktop); --gcds-heading-h2-mobile: var(--gcds-checkbox-legend-font-mobile); --gcds-heading-h2-border-height: 0px; --gcds-heading-h2-border-margin: 0px; --gcds-heading-text: var(--gcds-text-primary); }
     .intake-title gcds-text { margin: 0; }
@@ -436,6 +439,7 @@
       return `<form class="intake" data-form="intake" aria-labelledby="intake-question">
         <div class="intake-head">
           <div class="intake-title"><gcds-heading tag="h2" id="intake-question" margin-top="0" margin-bottom="0">${intakeQuestion}</gcds-heading><gcds-text text-role="secondary" margin-bottom="0" role="status">${intakeStatus(q)}</gcds-text></div>
+          <button type="button" class="link" data-intake="skip">Ask something else</button>
           <gcds-button type="button" button-role="secondary" size="small" data-intake="collapse">${q.collapsed ? 'Expand' : 'Minimize'}</gcds-button>
         </div>
         <div class="intake-options" ${q.collapsed ? 'hidden' : ''}>
@@ -444,7 +448,7 @@
             <gcds-checkboxes name="custom" legend="Custom answer" hide-legend hide-label options='[{"id":"include-answer","label":"Include my own answer","value":"custom","checked":${q.custom}}]'></gcds-checkboxes>
             <div class="composer-field"><gcds-input input-id="intake-text" name="intake-text" label="Your own answer" hide-label maxlength="4000" value="${escapeText(q.text)}"></gcds-input><span class="composer-placeholder" aria-hidden="true" ${q.text ? 'hidden' : ''}>Or type in your own answer</span></div>
           </div>
-          <div class="intake-actions"><gcds-button type="button" button-role="secondary" data-intake="skip">Ask something else</gcds-button><gcds-button type="submit" ${canSendIntake(q) ? '' : 'disabled'}>Send</gcds-button></div>
+          <div class="intake-actions"><button type="button" class="link" data-intake="skip">Ask something else</button><gcds-button type="submit" ${canSendIntake(q) ? '' : 'disabled'}>Send</gcds-button></div>
         </div>
       </form>`;
     }
