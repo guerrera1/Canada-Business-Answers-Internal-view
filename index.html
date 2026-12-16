@@ -83,7 +83,8 @@
     .tab.selected { background: var(--gcds-color-grayscale-0); border: var(--gcds-border-width-md) solid var(--gcds-color-grayscale-100); border-bottom: 0; box-shadow: 0 var(--gcds-border-width-xl) 0 calc(var(--gcds-border-width-md) * -1) var(--gcds-color-grayscale-0); padding: var(--gcds-spacing-225) var(--gcds-spacing-150) var(--gcds-spacing-175); margin: 0; font-weight: 700; text-decoration: none; }
     @media (hover: hover) { .tab:hover:not(:focus-visible) { background: var(--gcds-color-grayscale-50); } }
     .tab:active { color: var(--gcds-focus-text); }
-    .composer { display: flex; align-items: center; gap: var(--gcds-spacing-100); background: white; padding: var(--gcds-spacing-100); border: 1px solid #737373; border-radius: 12px; box-shadow: 0 2px 8px rgb(0 0 0 / 8%); }
+    .composer, .intake { box-shadow: 0 2px 8px rgb(0 0 0 / 8%); }
+    .composer { display: flex; align-items: center; gap: var(--gcds-spacing-100); background: white; padding: var(--gcds-spacing-100); border: 1px solid #737373; border-radius: 12px; }
     .composer:has(gcds-input:focus-within) { border-color: var(--gcds-input-focus-border); outline: var(--gcds-input-outline-width) solid var(--gcds-input-focus-border); outline-offset: 2px; }
     .composer gcds-input { --gcds-label-margin: 0; --gcds-input-border-width: 0; --gcds-input-padding: 0 0 0 var(--gcds-spacing-150); --gcds-input-outline-width: 0; --gcds-input-focus-box-shadow: none; }
     .composer gcds-button { --gcds-button-padding: 8px 14px; --gcds-button-mobile-width: fit-content; --gcds-button-mobile-margin: 0; }
