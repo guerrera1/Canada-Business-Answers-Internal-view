@@ -6,7 +6,7 @@
   <title>Canada Business Answers</title>
   <link id="gcds-styles" rel="stylesheet" href="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.css">
   <script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.esm.js"></script>
-  <link rel="stylesheet" href="assets/site-nav.css?v=2">
+  <link rel="stylesheet" href="assets/site-nav.css?v=3">
   <style>
     :root { color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; font-size: 16px; scroll-padding-bottom: var(--composer-height, 0px); }
     /* Only chat content needs scroll clearance above the sticky composer. */
@@ -18,7 +18,7 @@
     a, .link { color: var(--gcds-link-default); text-decoration: underline; text-decoration-thickness: var(--gcds-link-decoration-thickness); text-underline-offset: var(--gcds-link-underline-offset); transition: color .15s, background-color .15s; }
     .link { border: 0; background: none; padding: 0; text-align: left; }
     a:visited { color: var(--gcds-link-visited); }
-    a:focus-visible, .link:focus-visible, .tab:focus-visible, .toggle:focus-visible { background: var(--gcds-link-focus-background); color: var(--gcds-link-focus-text); border-radius: var(--gcds-link-focus-border-radius); box-shadow: var(--gcds-link-focus-box-shadow); outline: var(--gcds-link-focus-outline-width) solid var(--gcds-link-focus-background); outline-offset: var(--gcds-link-focus-outline-offset); text-decoration: none; }
+    a:focus-visible, .link:focus-visible, .tab:focus-visible { background: var(--gcds-link-focus-background); color: var(--gcds-link-focus-text); border-radius: var(--gcds-link-focus-border-radius); box-shadow: var(--gcds-link-focus-box-shadow); outline: var(--gcds-link-focus-outline-width) solid var(--gcds-link-focus-background); outline-offset: var(--gcds-link-focus-outline-offset); text-decoration: none; }
     input:focus-visible, select:focus-visible { border-color: var(--gcds-input-focus-border); outline: var(--gcds-input-outline-width) solid var(--gcds-input-focus-border); outline-offset: var(--gcds-input-border-width); box-shadow: var(--gcds-input-focus-box-shadow); }
     gcds-header { font-size: 16px; }
     .chip:disabled, .pill:disabled { opacity: var(--gcds-button-shared-disabled-opacity); cursor: not-allowed; }
@@ -27,7 +27,7 @@
     @media (hover: hover) {
       .chip:hover:not(:disabled):not(:focus-visible):not(:active), .pill:hover:not(:disabled):not(:focus-visible):not(:active) { background: var(--gcds-button-secondary-hover-background); }
       a:hover:not(:focus-visible), .link:hover:not(:focus-visible), .tab:hover:not(:focus-visible) { color: var(--gcds-link-hover); text-decoration-thickness: var(--gcds-link-hover-decoration-thickness); }
-      .toggle:hover:not(:focus-visible), .profile:hover:not(:focus-visible) { background: var(--gcds-color-blue-100); }
+      .profile:hover:not(:focus-visible) { background: var(--gcds-color-blue-100); }
       .pill.active:hover:not(:focus-visible):not(:active) { background: var(--gcds-button-primary-hover-background); color: white; }
     }
     .small { font-size: 16px; }
@@ -39,17 +39,7 @@
     .sidebar-top { position: sticky; top: 0; margin-inline: calc(-1 * var(--gcds-spacing-200)); padding: var(--gcds-spacing-200) var(--gcds-spacing-200) 0; max-height: calc(100vh - 110px); overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
     .sidebar:has(.profile[hidden]) .sidebar-top { max-height: 100vh; }
     .sidebar > .profile { position: sticky; bottom: 0; background: #f7f8f9; padding-bottom: var(--gcds-spacing-200); }
-    .toggle { align-self: flex-start; border: 0; background: none; padding: var(--gcds-spacing-125); text-align: left; }
-    .sidebar-head { display: flex; align-items: center; gap: var(--gcds-spacing-50); }
-    .sidebar-head .toggle { flex: none; align-self: center; margin-inline-start: auto; }
-    .nav-collapsed .sidebar-head .toggle { margin-inline-start: 0; padding-inline: var(--gcds-spacing-100) var(--gcds-spacing-50); }
-    /* Matches the gcds-side-nav home link used on the Dashboard */
-    .app-name { min-width: 0; border: 0; border-inline: var(--gcds-nav-link-border-width) solid transparent; background: none; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; color: var(--gcds-nav-link-home-text); font: var(--gcds-nav-link-home-font); padding: var(--gcds-side-nav-heading-padding); text-decoration: underline transparent; text-decoration-thickness: var(--gcds-nav-link-default-decoration-thickness, 1px); text-underline-offset: .3em; }
-    .app-name:hover:not(:focus-visible) { color: var(--gcds-nav-link-hover-text); text-decoration-color: currentColor; text-decoration-thickness: var(--gcds-nav-link-hover-decoration-thickness); }
-    .app-name:focus-visible { background: var(--gcds-link-focus-background); color: var(--gcds-link-focus-text); border-radius: var(--gcds-link-focus-border-radius); box-shadow: var(--gcds-link-focus-box-shadow); outline: var(--gcds-link-focus-outline-width) solid var(--gcds-link-focus-background); outline-offset: var(--gcds-link-focus-outline-offset); }
-    .nav-collapsed .app-name { display: none; }
     .settings-signout { margin-top: var(--gcds-spacing-300); padding-top: var(--gcds-spacing-300); border-top: 1px solid #ddd; }
-    .toggle img { width: 20px; height: 20px; vertical-align: middle; }
     .nav { display: flex; flex-direction: column; margin-top: var(--gcds-spacing-250); gap: var(--gcds-spacing-25); }
     .nav-entry { position: relative; }
     .nav gcds-nav-link { display: block; --gcds-nav-link-side-nav-padding: var(--gcds-spacing-100) var(--gcds-spacing-400) var(--gcds-spacing-100) var(--gcds-spacing-75); --gcds-nav-link-active-text: #000; --gcds-nav-link-active-font-weight: 700; }
@@ -249,7 +239,7 @@
       <div class="sidebar-top">
         <div class="sidebar-head">
           <button type="button" class="app-name" id="app-name">Canada Business Answers</button>
-          <button class="toggle" aria-label="Collapse navigation" aria-expanded="true" aria-controls="nav side-content profile" id="toggle-nav"><img alt=""></button>
+          <button type="button" class="sidebar-toggle" aria-label="Collapse navigation" aria-expanded="true" aria-controls="nav side-content profile" id="toggle-nav"><img alt=""></button>
         </div>
         <nav class="nav" id="nav" aria-label="Main"></nav>
         <div id="side-content"></div>
@@ -337,9 +327,10 @@
       profile.hidden = !state.signed;
       document.querySelector('#header-signout').hidden = !state.signed;
       document.querySelector('.layout').classList.toggle('nav-collapsed', !state.navOpen);
-      document.querySelector('#toggle-nav').setAttribute('aria-expanded', String(state.navOpen));
-      document.querySelector('#toggle-nav').setAttribute('aria-label', state.navOpen ? 'Collapse navigation' : 'Expand navigation');
-      document.querySelector('#toggle-nav img').src = asset(state.navOpen ? (state.signed ? '58612' : '6b1b3') : (state.signed ? '013d7' : 'cc2d6'));
+      const toggle = document.querySelector('#toggle-nav');
+      toggle.setAttribute('aria-expanded', String(state.navOpen));
+      toggle.title = toggle.ariaLabel = state.navOpen ? 'Collapse navigation' : 'Expand navigation';
+      toggle.querySelector('img').src = asset(state.navOpen ? (state.signed ? '58612' : '6b1b3') : (state.signed ? '013d7' : 'cc2d6'));
       const conversationLink = (label, action) => {
         const selected = state.activeSidebar === `conversation:${action}`;
         return `<gcds-nav-link href="#${action}" data-action="${action}" ${selected ? 'current' : ''}>${label}</gcds-nav-link>`;

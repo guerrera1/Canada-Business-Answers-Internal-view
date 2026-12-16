@@ -16,6 +16,35 @@ gcds-top-nav { --gcds-top-nav-max-width: none; --gcds-top-nav-width-constrained:
   transform: translateY(-50%);
 }
 
+.sidebar-head { display: flex; align-items: flex-start; gap: var(--gcds-spacing-100); }
+.app-name {
+  min-width: 0; border: 0; border-inline: var(--gcds-nav-link-border-width) solid transparent;
+  background: none; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: pointer; color: var(--gcds-nav-link-home-text); font: var(--gcds-nav-link-home-font);
+  padding: var(--gcds-side-nav-heading-padding); text-decoration: underline transparent;
+  text-decoration-thickness: var(--gcds-nav-link-default-decoration-thickness, 1px); text-underline-offset: .3em;
+}
+.app-name:hover:not(:focus-visible) {
+  color: var(--gcds-nav-link-hover-text); text-decoration-color: currentColor;
+  text-decoration-thickness: var(--gcds-nav-link-hover-decoration-thickness);
+}
+.app-name:focus-visible {
+  background: var(--gcds-link-focus-background); color: var(--gcds-link-focus-text);
+  border-radius: var(--gcds-link-focus-border-radius); box-shadow: var(--gcds-link-focus-box-shadow);
+  outline: var(--gcds-link-focus-outline-width) solid var(--gcds-link-focus-background);
+  outline-offset: var(--gcds-link-focus-outline-offset);
+}
+.nav-collapsed .app-name, .sidebar.collapsed .app-name { display: none; }
+.sidebar-toggle {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  margin-inline-start: auto; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: #26374a; cursor: pointer;
+}
+.sidebar-toggle[aria-expanded="false"] { margin-inline-start: 0; }
+.sidebar-toggle:hover { background: var(--gcds-color-grayscale-100); }
+.sidebar-toggle:focus-visible { outline: 3px solid var(--gcds-link-focus-background); outline-offset: 2px; }
+.sidebar-toggle img { width: 20px; height: 20px; }
+
 /* On narrow screens the top nav collapses to a Menu button; place Sign out beside it */
 @media screen and (max-width: 48em) {
   .menu-row { display: flex; align-items: center; gap: .75rem; padding-right: 1.5rem; }

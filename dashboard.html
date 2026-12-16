@@ -6,7 +6,7 @@
   <title>Dashboard – Canada Business Answers Hub</title>
   <link id="gcds-styles" rel="stylesheet" href="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.css">
   <script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.esm.js"></script>
-  <link rel="stylesheet" href="assets/site-nav.css?v=2">
+  <link rel="stylesheet" href="assets/site-nav.css?v=3">
   <link rel="stylesheet" href="assets/regions.css?v=2">
   <style>
     :root { --cba-border: #7d828b; --cba-navy: #26374a; color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; }
@@ -24,13 +24,7 @@
       position: sticky; top: 0; max-height: 100vh; overflow-y: auto; overflow-x: hidden;
       padding: var(--gcds-spacing-200);
     }
-    .sidebar-toggle {
-      position: absolute; top: var(--gcds-spacing-200); right: var(--gcds-spacing-200); z-index: 1;
-      border: 0; background: none; padding: var(--gcds-spacing-125); cursor: pointer; color: var(--cba-navy); line-height: 0;
-    }
-    .sidebar-toggle:focus-visible { outline: 3px solid var(--gcds-link-focus-background, #0535d2); outline-offset: 2px; }
-    .sidebar.collapsed .sidebar-toggle { position: static; padding-inline: var(--gcds-spacing-100) var(--gcds-spacing-50); margin-bottom: var(--gcds-spacing-150); }
-    .sidebar gcds-nav-link[slot="home"] { margin-right: 44px; }
+    .sidebar-head { margin-bottom: var(--gcds-spacing-100); }
     .sidebar gcds-nav-link { --gcds-nav-link-active-text: #000; --gcds-nav-link-active-font-weight: 700; }
     .nav-item { display: flex; align-items: center; gap: var(--gcds-spacing-75); min-width: 0; }
     .nav-ico { flex: 0 0 20px; }
@@ -101,13 +95,17 @@
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
-        <button type="button" class="sidebar-toggle" id="toggle-nav" aria-label="Collapse navigation" aria-expanded="true" aria-controls="admin-nav">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4.17 2.5h11.66c.92 0 1.67.75 1.67 1.67v11.66c0 .92-.75 1.67-1.67 1.67H4.17c-.92 0-1.67-.75-1.67-1.67V4.17c0-.92.75-1.67 1.67-1.67z"/>
-            <path d="M7.5 2.5v15"/>
-          </svg>
-        </button>
-        <gcds-side-nav label="Admin navigation" id="admin-nav"></gcds-side-nav>
+        <gcds-side-nav label="Admin navigation" id="admin-nav">
+          <div slot="home" class="sidebar-head">
+            <button type="button" class="app-name" id="app-name">Dashboard</button>
+            <button type="button" class="sidebar-toggle" id="toggle-nav" aria-label="Collapse navigation" aria-expanded="true" aria-controls="admin-nav">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.17 2.5h11.66c.92 0 1.67.75 1.67 1.67v11.66c0 .92-.75 1.67-1.67 1.67H4.17c-.92 0-1.67-.75-1.67-1.67V4.17c0-.92.75-1.67 1.67-1.67z"/>
+                <path d="M7.5 2.5v15"/>
+              </svg>
+            </button>
+          </div>
+        </gcds-side-nav>
       </div>
     </aside>
 
@@ -179,7 +177,7 @@
     const regionUrl = 'dashboard.html?report=region';
     const navItem = (icon, label) => {
       const href = icon === 'map' ? regionUrl : icon === 'dashboard' ? 'dashboard.html' : '#';
-      const current = byRegion ? icon === 'map' : icon === 'dashboard';
+      const current = byRegion && icon === 'map';
       return `<gcds-nav-link href="${href}" title="${escape(label)}" ${current ? 'current' : ''}><span class="nav-item">${icons[icon]}<span class="nav-label">${escape(label)}</span></span></gcds-nav-link>`;
     };
 
@@ -188,14 +186,29 @@
     const toggle = document.querySelector('#toggle-nav');
     let navOpen = true;
 
+    // GCDS disables current links, but Dashboard also returns users to the overview.
+    const homeLinkStyles = new CSSStyleSheet();
+    homeLinkStyles.replaceSync(`
+      a[aria-current="page"] { pointer-events: auto; cursor: pointer; }
+      a[aria-current="page"]:hover { text-decoration: underline; }
+    `);
+    async function enableDashboardLink(link) {
+      await customElements.whenDefined('gcds-nav-link');
+      await link.componentOnReady();
+      link.shadowRoot.adoptedStyleSheets.push(homeLinkStyles);
+    }
+    enableDashboardLink(document.querySelector('gcds-top-nav [href="dashboard.html"]'));
+    document.querySelector('#app-name').addEventListener('click', () => location.assign('dashboard.html'));
+
     function renderSidebar() {
       sidebar.classList.toggle('collapsed', !navOpen);
       toggle.setAttribute('aria-expanded', String(navOpen));
-      toggle.setAttribute('aria-label', navOpen ? 'Collapse navigation' : 'Expand navigation');
-      sideNav.innerHTML = navOpen
-        ? `<gcds-nav-link href="dashboard.html" slot="home" ${byRegion ? '' : 'current'}>Dashboard</gcds-nav-link>${navSections.map(([group, items]) =>
-            `<gcds-nav-group menu-label="${escape(group)}" open-trigger="${escape(group)}" open>${items.map(([icon, label]) => navItem(icon, label)).join('')}</gcds-nav-group>`).join('')}`
-        : `<span slot="home" hidden></span>${navItem('dashboard', 'Dashboard')}${navSections.flatMap(([, items]) => items).map(([icon, label]) => navItem(icon, label)).join('')}`;
+      toggle.title = toggle.ariaLabel = navOpen ? 'Collapse navigation' : 'Expand navigation';
+      sideNav.querySelectorAll(':scope > :not([slot])').forEach(item => item.remove());
+      sideNav.insertAdjacentHTML('beforeend', navOpen
+        ? navSections.map(([group, items]) =>
+            `<gcds-nav-group menu-label="${escape(group)}" open-trigger="${escape(group)}" open>${items.map(([icon, label]) => navItem(icon, label)).join('')}</gcds-nav-group>`).join('')
+        : navItem('dashboard', 'Dashboard') + navSections.flatMap(([, items]) => items).map(([icon, label]) => navItem(icon, label)).join(''));
     }
     toggle.addEventListener('click', () => { navOpen = !navOpen; renderSidebar(); });
     renderSidebar();
