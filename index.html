@@ -106,6 +106,8 @@
       .composer .composer-placeholder { font-size: 1rem; line-height: 1.25; }
     }
     /* Follow-up question asked inside the composer: pick options with gcds-checkboxes and/or type in gcds-input */
+    .hiring-composer { position: relative; display: grid; align-items: end; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    .hiring-composer .intake[inert] { position: absolute; inset: 0; background: white; overflow: clip; }
     .intake { max-height: calc(100dvh - 5rem); overflow-y: auto; border: 1px solid var(--gcds-border-default, #7d828b); border-radius: var(--gcds-border-radius-md, 6px); padding: 14px 8px var(--gcds-spacing-100) 20px; container-type: inline-size; }
     .intake-head, .intake-custom, .intake-foot, .intake-pages, .intake-actions { display: flex; align-items: center; gap: var(--gcds-spacing-150); }
     .intake-head { align-items: flex-start; }
@@ -432,7 +434,7 @@
     ];
     const topicsPerPage = 3;
     const intakePages = Math.ceil(intakeOptions.length / topicsPerPage);
-    const newIntake = composerHeight => ({ selected: [], text: '', custom: false, collapsed: false, page: 1, composerHeight });
+    const newIntake = () => ({ selected: [], text: '', custom: false, collapsed: false, page: 1 });
     const intakeLabel = id => intakeOptions.find(option => option[0] === id)[1];
     function pageTopics(q) {
       return intakeOptions.slice((q.page - 1) * topicsPerPage, q.page * topicsPerPage);
@@ -449,7 +451,7 @@
     }
     function intakeComposer() {
       const q = state.intake;
-      return `<div class="fixed-compose"><div class="fixed-compose-inner"><form class="intake" data-form="intake" aria-labelledby="intake-question">
+      return `<form class="intake" data-form="intake" aria-labelledby="intake-question">
         <div class="intake-head">
           <div class="intake-title"><gcds-heading tag="h2" id="intake-question" margin-top="0" margin-bottom="0">${intakeQuestion}</gcds-heading><gcds-text text-role="secondary" margin-bottom="0" role="status">${intakeStatus(q)}</gcds-text></div>
           <gcds-button type="button" button-role="secondary" size="small" data-intake="collapse">${q.collapsed ? 'Expand' : 'Minimize'}</gcds-button>
@@ -470,7 +472,16 @@
             <div class="intake-actions"><gcds-button type="button" button-role="secondary" data-intake="skip">Ask something else</gcds-button><gcds-button type="submit" ${canSendIntake(q) ? '' : 'disabled'}>Send</gcds-button></div>
           </div>
         </div>
-      </form>${disclaimer}</div></div>`;
+      </form>`;
+    }
+    function hiringComposer() {
+      const suggestion = `<div class="suggestions"><gcds-button type="button" button-role="secondary" size="small" data-intake="reopen">Pick topics to cover next</gcds-button></div>`;
+      return `<div class="fixed-compose"><div class="fixed-compose-inner">
+        <div class="hiring-composer">
+          <div class="default-composer" ${state.intake ? 'hidden' : ''}>${composer(false, suggestion)}</div>
+          ${state.intake ? intakeComposer() : ''}
+        </div>${disclaimer}
+      </div></div>`;
     }
     function syncIntake() {
       const form = app.querySelector('form[data-form="intake"]');
@@ -494,28 +505,33 @@
       if (text) parts.push(`You also mentioned: “${text}”. Ask me a follow-up question about it below and I’ll go into the details.`);
       answerIntake(answer, `Here’s where to focus next.\n\n${parts.join('\n\n')}`);
     }
-    function animateIntake(form, from, to, onFinish) {
+    function animateIntake(form, from) {
       form.getAnimations().forEach(animation => animation.cancel());
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        onFinish?.();
-        return;
-      }
-      const animation = form.animate([
-        { height: `${from}px`, overflow: 'clip', opacity: 1 },
-        { height: `${to ?? form.offsetHeight}px`, overflow: 'clip', opacity: onFinish ? 0 : 1 }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      form.animate([
+        { height: `${from}px`, overflow: 'clip' },
+        { height: `${form.offsetHeight}px`, overflow: 'clip' }
       ], { duration: 200, easing: 'ease-out' });
-      animation.onfinish = onFinish;
     }
     function skipIntake() {
       const form = app.querySelector('.intake');
       if (!form || form.inert) return;
+      const original = form.previousElementSibling;
+      const from = form.getBoundingClientRect().height;
+      form.getAnimations().forEach(animation => animation.cancel());
       form.inert = true;
-      animateIntake(form, form.offsetHeight, state.intake.composerHeight, () => {
-        if (!form.isConnected) return;
-        state.intake = null;
-        render();
-        app.querySelector('gcds-input[name="question"]')?.focus({ preventScroll: true });
-      });
+      state.intake = null;
+      original.hidden = false;
+      original.querySelector('gcds-input').focus({ preventScroll: true });
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        form.remove();
+        return;
+      }
+      const to = original.getBoundingClientRect().height;
+      const motion = { duration: 220, easing: 'cubic-bezier(.2, 0, .2, 1)' };
+      original.animate({ opacity: [0, 1] }, motion);
+      form.parentElement.animate({ height: [`${from}px`, `${to}px`] }, motion);
+      form.animate({ opacity: [1, 0] }, { ...motion, fill: 'forwards' }).onfinish = () => form.remove();
     }
     const incorporateQuestion = 'Should I incorporate or stay a sole proprietor in Ontario?';
     const incorporateAnswers = {
@@ -537,8 +553,7 @@
         : `<div class="response"><span class="visually-hidden">Assistant: </span><gcds-text margin-bottom="0" class="chat-message">${escapeText(message.content)}</gcds-text>${feedback(`message-${index}`)}</div>`).join('');
       const error = state.error ? `<div class="chat-error" role="alert"><gcds-text margin-bottom="0">${escapeText(state.error)}</gcds-text> ${state.messages.at(-1)?.role === 'user' ? button('Retry','retry-chat') : ''}</div>` : '';
       const hiringQuestionOpen = state.page === 'hiring' && !state.busy && state.messages.length === hiringMessages.length;
-      const reopen = hiringQuestionOpen && !state.intake ? `<div class="suggestions"><gcds-button type="button" button-role="secondary" size="small" data-intake="reopen">Pick topics to cover next</gcds-button></div>` : '';
-      return `<div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}      ${error}</div>${hiringQuestionOpen && state.intake ? intakeComposer() : composer(true, incorporateSuggestions() || reopen)}`;
+      return `<div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}      ${error}</div>${hiringQuestionOpen ? hiringComposer() : composer(true, incorporateSuggestions())}`;
     }
     function roadmaps() {
       return `<div class="page compact"><gcds-heading tag="h1">Roadmaps</gcds-heading><gcds-text margin-bottom="0">Roadmaps outline a detailed step by step guide to achieve your business goals.</gcds-text><div class="action-line">${button('Create new roadmap','create-roadmap','btn green')}</div><div class="card row"><div><strong>Expanding into Quebec</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Completed 1 of 4 steps<br>Last updated today</gcds-text></div>${button('Open','overview')}</div><div class="card row"><div><strong>Incorporating my business</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Completed 0 of 6 steps<br>Last updated on July 22nd, 2026</gcds-text></div>${button('Open','overview')}</div></div>${composer(true)}`;
@@ -851,15 +866,19 @@
       const control = event.target.closest('[data-intake]');
       if (!control) return;
       if (control.dataset.intake === 'reopen') {
-        const suggestions = control.closest('.suggestions');
-        const composer = suggestions.nextElementSibling;
-        state.intake = newIntake(composer.getBoundingClientRect().bottom - suggestions.getBoundingClientRect().top);
-        render();
-        const form = app.querySelector('.intake');
+        const original = control.closest('.default-composer');
+        const height = original.parentElement.getBoundingClientRect().height;
+        original.parentElement.getAnimations().forEach(animation => animation.cancel());
+        original.getAnimations().forEach(animation => animation.cancel());
+        original.nextElementSibling?.remove();
+        state.intake = newIntake();
+        original.hidden = true;
+        original.insertAdjacentHTML('afterend', intakeComposer());
+        const form = original.nextElementSibling;
         form.querySelector('[name="topics"]').componentOnReady().then(el => {
           if (!form.isConnected || form.inert) return;
           el.shadowRoot.querySelector('input')?.focus({ preventScroll: true });
-          animateIntake(form, state.intake.composerHeight);
+          animateIntake(form, height);
         });
         return;
       }
