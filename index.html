@@ -107,9 +107,9 @@
     }
     /* Follow-up question asked inside the composer: pick options with gcds-checkboxes and/or type in gcds-input */
     .hiring-composer { position: relative; display: grid; align-items: end; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-    .hiring-composer .intake[inert] { position: absolute; inset: 0; background: white; overflow: clip; }
+    .hiring-composer .intake[inert] { position: absolute; inset: auto 0 0; background: white; }
     .intake { max-height: calc(100dvh - 5rem); overflow-y: auto; border: 1px solid var(--gcds-border-default, #7d828b); border-radius: var(--gcds-border-radius-md, 6px); padding: 14px 8px var(--gcds-spacing-100) 20px; container-type: inline-size; }
-    .intake-head, .intake-custom, .intake-foot, .intake-pages, .intake-actions { display: flex; align-items: center; gap: var(--gcds-spacing-150); }
+    .intake-head, .intake-custom, .intake-actions { display: flex; align-items: center; gap: var(--gcds-spacing-150); }
     .intake-head { align-items: flex-start; }
     .intake:has(.intake-options[hidden]) { padding-top: var(--gcds-spacing-100); }
     .intake-head:has(+ [hidden]) { align-items: center; }
@@ -123,23 +123,14 @@
     .intake-custom gcds-checkboxes { flex: 0 0 48px; --gcds-checkbox-margin: 0; --gcds-checkbox-label-padding: 0; }
     .intake-custom gcds-input { --gcds-input-padding: 6px; --gcds-label-margin: 0; }
     .intake-custom .composer-placeholder { left: 8px; height: 48px; }
-    .intake-foot { margin-top: var(--gcds-spacing-300); justify-content: space-between; flex-wrap: wrap; }
-    .intake-pages { gap: clamp(8px, 10cqi - 48px, 24px); }
-    .intake-pages .link { text-decoration: none; }
-    .intake-pages .link:not(:disabled, :focus-visible) span { text-decoration: underline; text-underline-offset: var(--gcds-link-underline-offset); }
-    .intake-pages button { display: flex; align-items: center; gap: var(--gcds-spacing-100); min-height: 44px; font: var(--gcds-checkbox-label-font-desktop); }
-    .intake-pages button:disabled { cursor: default; color: var(--gcds-text-secondary); text-decoration: none; }
-    .intake-actions { margin-left: auto; }
+    .intake-actions { margin-top: var(--gcds-spacing-300); justify-content: flex-end; }
     @container (max-width: 540px) {
       .intake-head { flex-wrap: wrap; }
       .intake-title { flex-basis: 100%; }
-      .intake-pages, .intake-actions { flex-wrap: wrap; gap: 8px; justify-content: space-between; width: 100%; }
-      .intake-pages button { font: inherit; gap: 2px; }
+      .intake-actions { flex-wrap: wrap; gap: 8px; justify-content: space-between; }
       .intake-custom .composer-placeholder { font-size: 1rem; line-height: 1.25; }
     }
     @container (max-width: 315px) {
-      .intake-pages { font-size: 1rem; }
-      .intake-pages gcds-icon { display: none; }
       .intake-actions gcds-button { --gcds-button-padding: 8px; }
     }
     .chips { display: flex; flex-wrap: wrap; gap: var(--gcds-spacing-150); margin: var(--gcds-spacing-200) 0; }
@@ -423,31 +414,22 @@
       { role: 'assistant', content: '1. Define the role, working arrangements and budget.\n2. Write an inclusive job posting and choose consistent selection criteria.\n3. Interview candidates and prepare an offer.\n4. Check applicable employment and payroll requirements.\n5. Set up equipment, access and an onboarding plan.\n\nI can go deeper on any of these. What would you like help with next? Select “Pick topics to cover next” or type your own question.' }
     ];
     const intakeQuestion = 'What would you like help with?';
-    const intakeSub = 'Pick all that apply';
+    const intakeSub = 'Select all that apply';
     const intakeOptions = [
       ['posting', 'Writing the job posting', 'Job posting: list 3 to 5 essential skills and keep nice-to-haves separate. Include the pay range, whether the role is remote, and how to request accommodations. You can post for free on Job Bank.'],
       ['recruit', 'Finding candidates', 'Finding candidates: post on Job Bank, contact college and university co-op offices, and reach out to coding bootcamps and newcomer employment services in your area.'],
       ['subsidies', 'Wage subsidies and grants', 'Wage subsidies: look at Canada Summer Jobs and the Student Work Placement Program if you hire a student, and Youth Employment and Skills Strategy programs for young people facing barriers. Eligibility and intake dates vary.'],
-      ['payroll', 'Payroll and deductions', 'Payroll: open a payroll program account with the Canada Revenue Agency before the first pay. Then withhold and remit CPP contributions, EI premiums and income tax. The CRA payroll deductions online calculator can help.'],
-      ['standards', 'Employment standards', 'Employment standards: most businesses follow the rules of the province or territory where the employee works. Check minimum wage, hours of work, overtime, vacation pay and termination notice.'],
-      ['international', 'Hiring from outside Canada', 'Hiring from outside Canada: most foreign workers need a work permit, and many employers need a positive Labour Market Impact Assessment first. Check Immigration, Refugees and Citizenship Canada guidance before you make an offer.']
+      ['payroll', 'Payroll and deductions', 'Payroll: open a payroll program account with the Canada Revenue Agency before the first pay. Then withhold and remit CPP contributions, EI premiums and income tax. The CRA payroll deductions online calculator can help.']
     ];
-    const topicsPerPage = 3;
-    const intakePages = Math.ceil(intakeOptions.length / topicsPerPage);
-    const newIntake = () => ({ selected: [], text: '', custom: false, collapsed: false, page: 1 });
+    const newIntake = () => ({ selected: [], text: '', custom: false, collapsed: false });
     const intakeLabel = id => intakeOptions.find(option => option[0] === id)[1];
-    function pageTopics(q) {
-      return intakeOptions.slice((q.page - 1) * topicsPerPage, q.page * topicsPerPage);
-    }
     function intakeStatus(q) {
       if (!q.collapsed) return intakeSub;
-      const topics = pageTopics(q);
-      const total = q.selected.every(id => topics.some(([key]) => key === id)) ? topics.length : intakeOptions.length;
-      return `Selected ${q.selected.length} of ${total}${q.custom && q.text.trim() ? ' · Custom answer' : ''}`;
+      return `Selected ${q.selected.length + Number(q.custom)} of ${intakeOptions.length + 1}`;
     }
     const canSendIntake = q => q.custom ? !!q.text.trim() : q.selected.length > 0;
     function topicOptions(q) {
-      return pageTopics(q).map(([id, label]) => ({ id: `topic-${id}`, label, value: id, checked: q.selected.includes(id) }));
+      return intakeOptions.map(([id, label]) => ({ id: `topic-${id}`, label, value: id, checked: q.selected.includes(id) }));
     }
     function intakeComposer() {
       const q = state.intake;
@@ -455,7 +437,6 @@
         <div class="intake-head">
           <div class="intake-title"><gcds-heading tag="h2" id="intake-question" margin-top="0" margin-bottom="0">${intakeQuestion}</gcds-heading><gcds-text text-role="secondary" margin-bottom="0" role="status">${intakeStatus(q)}</gcds-text></div>
           <gcds-button type="button" button-role="secondary" size="small" data-intake="collapse">${q.collapsed ? 'Expand' : 'Minimize'}</gcds-button>
-          <gcds-button type="button" button-role="secondary" size="small" data-intake="skip">Close</gcds-button>
         </div>
         <div class="intake-options" ${q.collapsed ? 'hidden' : ''}>
           <gcds-checkboxes name="topics" legend="${intakeQuestion} ${intakeSub}" hide-legend options='${escapeText(JSON.stringify(topicOptions(q)))}'></gcds-checkboxes>
@@ -463,14 +444,7 @@
             <gcds-checkboxes name="custom" legend="Custom answer" hide-legend hide-label options='[{"id":"include-answer","label":"Include my own answer","value":"custom","checked":${q.custom}}]'></gcds-checkboxes>
             <div class="composer-field"><gcds-input input-id="intake-text" name="intake-text" label="Your own answer" hide-label maxlength="4000" value="${escapeText(q.text)}"></gcds-input><span class="composer-placeholder" aria-hidden="true" ${q.text ? 'hidden' : ''}>Or type in your own answer</span></div>
           </div>
-          <div class="intake-foot">
-            <div class="intake-pages">
-              <button type="button" class="link" data-intake="previous" ${q.page === 1 ? 'disabled' : ''}><gcds-icon name="chevron-left"></gcds-icon><span>Previous</span></button>
-              <span role="status">Page ${q.page} of ${intakePages}</span>
-              <button type="button" class="link" data-intake="next" ${q.page === intakePages ? 'disabled' : ''}><span>Next</span><gcds-icon name="chevron-right"></gcds-icon></button>
-            </div>
-            <div class="intake-actions"><gcds-button type="button" button-role="secondary" data-intake="skip">Ask something else</gcds-button><gcds-button type="submit" ${canSendIntake(q) ? '' : 'disabled'}>Send</gcds-button></div>
-          </div>
+          <div class="intake-actions"><gcds-button type="button" button-role="secondary" data-intake="skip">Ask something else</gcds-button><gcds-button type="submit" ${canSendIntake(q) ? '' : 'disabled'}>Send</gcds-button></div>
         </div>
       </form>`;
     }
@@ -517,21 +491,25 @@
       const form = app.querySelector('.intake');
       if (!form || form.inert) return;
       const original = form.previousElementSibling;
+      const container = form.parentElement;
       const from = form.getBoundingClientRect().height;
       form.getAnimations().forEach(animation => animation.cancel());
+      // Reserve the picker's space before switching focus so the page can't jump at the footer.
+      container.style.height = form.style.height = `${from}px`;
       form.inert = true;
       state.intake = null;
       original.hidden = false;
       original.querySelector('gcds-input').focus({ preventScroll: true });
+      const to = original.getBoundingClientRect().height;
+      container.style.height = '';
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         form.remove();
         return;
       }
-      const to = original.getBoundingClientRect().height;
-      const motion = { duration: 220, easing: 'cubic-bezier(.2, 0, .2, 1)' };
-      original.animate({ opacity: [0, 1] }, motion);
-      form.parentElement.animate({ height: [`${from}px`, `${to}px`] }, motion);
-      form.animate({ opacity: [1, 0] }, { ...motion, fill: 'forwards' }).onfinish = () => form.remove();
+      const motion = { duration: 220, easing: 'ease-in-out' };
+      original.animate({ opacity: [0, 1] }, { duration: 160, delay: 60, fill: 'backwards' });
+      container.animate({ height: [`${from}px`, `${to}px`] }, motion);
+      form.animate({ opacity: [1, 0] }, { duration: 150, fill: 'forwards' }).onfinish = () => form.remove();
     }
     const incorporateQuestion = 'Should I incorporate or stay a sole proprietor in Ontario?';
     const incorporateAnswers = {
@@ -886,16 +864,6 @@
       if (!q) return;
       const kind = control.dataset.intake;
       if (kind === 'skip') skipIntake();
-      else if (kind === 'next' || kind === 'previous') {
-        q.page += kind === 'next' ? 1 : -1;
-        const group = app.querySelector('gcds-checkboxes[name="topics"]');
-        group.options = topicOptions(q);
-        group.value = pageTopics(q).map(([id]) => id).filter(id => q.selected.includes(id));
-        app.querySelector('.intake-pages [role="status"]').textContent = `Page ${q.page} of ${intakePages}`;
-        app.querySelector('[data-intake="previous"]').disabled = q.page === 1;
-        app.querySelector('[data-intake="next"]').disabled = q.page === intakePages;
-        requestAnimationFrame(() => group.shadowRoot.querySelector('input')?.focus());
-      }
       else if (kind === 'collapse') {
         const form = control.closest('.intake');
         const height = form.offsetHeight;
@@ -914,8 +882,7 @@
         q.custom = value.includes('custom');
         if (q.custom) app.querySelector('gcds-input[name="intake-text"]').focus();
       } else {
-        const visible = pageTopics(q).map(([id]) => id);
-        q.selected = intakeOptions.map(([id]) => id).filter(id => visible.includes(id) ? value.includes(id) : q.selected.includes(id));
+        q.selected = intakeOptions.map(([id]) => id).filter(id => value.includes(id));
       }
       syncIntake();
     });
