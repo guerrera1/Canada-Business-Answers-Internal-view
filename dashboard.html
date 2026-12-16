@@ -7,7 +7,7 @@
   <link id="gcds-styles" rel="stylesheet" href="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.css">
   <script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.esm.js"></script>
   <link rel="stylesheet" href="assets/site-nav.css?v=2">
-  <link rel="stylesheet" href="assets/regions.css">
+  <link rel="stylesheet" href="assets/regions.css?v=2">
   <style>
     :root { --cba-border: #7d828b; --cba-navy: #26374a; color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; }
     body { margin: 0; }
@@ -207,7 +207,7 @@
       document.title = 'Requests by region – Canada Business Answers Hub';
       const main = document.querySelector('.main-inner');
       main.textContent = 'Loading regional report…';
-      import('./assets/regions.js').then(report => report.render(main, statCards)).catch(error => {
+      import('./assets/regions.js?v=2').then(report => report.render(main, statCards)).catch(error => {
         main.textContent = 'The regional report could not load. Refresh the page to try again.';
         console.error(error);
       });
