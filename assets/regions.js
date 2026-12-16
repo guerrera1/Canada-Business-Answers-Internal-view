@@ -41,34 +41,48 @@ export async function render(main, statCards) {
         <div class="map-header">
           <gcds-heading tag="h2" margin-top="0" margin-bottom="0">Map of Canada</gcds-heading>
           <div class="map-modes" role="group" aria-label="Map and ranking measure">
-            <gcds-button size="small" data-metric="count">Volume</gcds-button>
-            <gcds-button size="small" data-metric="sentiment" button-role="secondary">Sentiment</gcds-button>
+            <gcds-button size="small" data-metric="count"><span>Volume</span></gcds-button>
+            <gcds-button size="small" data-metric="sentiment" button-role="secondary"><span>Sentiment</span></gcds-button>
           </div>
         </div>
         <div class="map-key"></div>
         <div class="map-view">Loading map…</div>
-        <div class="region-detail" role="status"></div>
+        <gcds-heading tag="h4" margin-top="200" margin-bottom="100">Region details</gcds-heading>
+        <gcds-text class="region-detail" role="status" margin-bottom="0">Select a province or territory on the map or in the ranking.</gcds-text>
         <p class="region-note">29 additional requests had no location.</p>
       </section>
       <section>
         <gcds-heading tag="h2" margin-top="0" margin-bottom="100">Regional ranking</gcds-heading>
-        <p class="rank-note"></p>
-        <table aria-label="Provinces and territories ranked by selected measure">
-          <thead><tr><th scope="col">Region</th><th scope="col"></th><th scope="col"></th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <gcds-table>
+          <span slot="caption"></span>
+          <template slot="cell:name">
+            <button type="button" data-bind="name" data-bind-data-region="code" data-bind-aria-pressed="pressed"></button>
+          </template>
+        </gcds-table>
       </section>
     </div>`;
 
   const map = main.querySelector('.map-view');
-  const body = main.querySelector('tbody');
+  const table = main.querySelector('gcds-table');
   const detail = main.querySelector('.region-detail');
+  const instruction = detail.textContent;
   let metric = 'count';
   let selected = null;
 
+  // The slotted region button sits outside the GCDS table's shadow rows.
+  const highlight = new CSSStyleSheet();
+  customElements.whenDefined('gcds-table').then(() => {
+    table.shadowRoot.adoptedStyleSheets.push(highlight);
+  });
+
+  function highlightRow() {
+    const row = table.data.findIndex(item => item.code === selected?.code) + 1;
+    highlight.replaceSync(row ? `tbody tr:nth-child(${row}) > * { background: var(--gcds-color-grayscale-100); }` : '');
+  }
+
   function describe(region) {
     if (!region) {
-      detail.textContent = 'Select a province or territory on the map or in the ranking.';
+      detail.textContent = instruction;
       return;
     }
     const { name, count, sentiment } = region;
@@ -81,10 +95,27 @@ export async function render(main, statCards) {
     main.querySelectorAll('[data-region]').forEach(item => {
       item.setAttribute('aria-pressed', String(item.dataset.region === selected?.code));
     });
+    highlightRow();
     describe(selected);
   }
 
-  function bind(item, region) {
+  // GCDS recreates the slotted buttons when the ranking changes.
+  function tableRegion(event) {
+    return regions.find(region => region.code === event.target.dataset.region);
+  }
+  table.addEventListener('click', event => {
+    const region = tableRegion(event);
+    if (region) select(region);
+  });
+  table.addEventListener('pointerover', event => {
+    const region = tableRegion(event);
+    if (region && event.pointerType === 'mouse') describe(region);
+  });
+  table.addEventListener('pointerout', event => {
+    if (tableRegion(event)) describe(selected);
+  });
+
+  function bindMapRegion(item, region) {
     item.dataset.region = region.code;
     item.setAttribute('aria-pressed', String(region === selected));
     item.addEventListener('click', () => select(region));
@@ -116,23 +147,25 @@ export async function render(main, statCards) {
     });
     main.querySelector('.map-key').innerHTML = bins.map((bin, i) =>
       `<span class="level-${i}">${bin}</span>`).join('');
-    main.querySelector('.rank-note').textContent = volume
-      ? 'Change from the previous 30 days.' : 'Share of requests with positive feedback.';
-    const headers = main.querySelectorAll('thead th');
-    headers[1].textContent = label;
-    headers[2].textContent = volume ? 'Change' : 'Requests';
-    body.replaceChildren();
+    table.querySelector('[slot="caption"]').textContent = volume
+      ? 'Requests by region and change from the previous 30 days.' : 'Share of requests with positive feedback by region.';
+    table.columns = [
+      { field: 'name', header: 'Region', rowHeader: true, slotted: true },
+      { field: 'value', header: label, alignment: 'end' },
+      { field: 'comparison', header: volume ? 'Change' : 'Requests', alignment: 'end' },
+    ];
     const ranked = [...regions].sort((a, b) =>
       (b[metric] ?? -1) - (a[metric] ?? -1) || b.count - a.count || a.name.localeCompare(b.name));
-    for (const region of ranked) {
-      const { name, count, previous, sentiment } = region;
-      const value = volume ? count : sentiment === null ? '—' : `${sentiment}%`;
+    table.data = ranked.map(region => {
+      const { code, name, count, previous, sentiment } = region;
       const change = count - previous;
-      const row = body.insertRow();
-      row.innerHTML = `<th scope="row"><button type="button">${name}</button></th>
-        <td>${value}</td><td>${volume ? `${change > 0 ? '+' : ''}${change}` : count}</td>`;
-      bind(row.querySelector('button'), region);
-    }
+      return {
+        code, name, pressed: String(region === selected),
+        value: volume ? count : sentiment === null ? '—' : `${sentiment}%`,
+        comparison: volume ? `${change > 0 ? '+' : ''}${change}` : count,
+      };
+    });
+    highlightRow();
     if (map.querySelector('svg')) updateMap();
     describe(selected);
   }
@@ -162,7 +195,7 @@ export async function render(main, statCards) {
       group.innerHTML = `${anchorX ? `<line x1="${anchorX}" y1="${anchorY}" x2="${x - 20}" y2="${y}"/>` : ''}
         <text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${code}</text>`;
       group.prepend(path);
-      bind(group, region);
+      bindMapRegion(group, region);
       group.addEventListener('keydown', event => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
