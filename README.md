@@ -40,7 +40,11 @@ For optional OpenAI chat, follow the API key instructions in [RUN.txt](RUN.txt).
 Do not commit or share API keys.
 
 Choose **Build a roadmap for my business** below the chat box to start a new conversation.
-City suggestions come from [GeoNames cities1000](https://download.geonames.org/export/dump/)
+After four questions, the prototype opens a roadmap with four steps. Select a
+step heading to show its checklist. Signed-in users can reopen new roadmaps
+from **Roadmaps** until the page reloads.
+The city field accepts free text without suggestions. The unused city list
+comes from [GeoNames cities1000](https://download.geonames.org/export/dump/)
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local list
 keeps Canadian place names, adds province or territory abbreviations and removes
-duplicates. You can also enter a location that isn't listed.
+duplicates.

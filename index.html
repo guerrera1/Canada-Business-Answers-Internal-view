@@ -111,12 +111,12 @@
     .intake-custom gcds-checkboxes { flex: 0 0 48px; --gcds-checkbox-margin: 0; --gcds-checkbox-label-padding: 0; }
     .intake-custom gcds-input { --gcds-input-padding: 6px; --gcds-label-margin: 0; }
     .intake-custom .composer-placeholder { left: 8px; height: 48px; }
-    .business-options { display: grid; gap: var(--gcds-spacing-150); min-width: 0; border: 0; margin: 0; padding: 0; }
-    .business-options label { display: flex; align-items: center; gap: 14px; cursor: pointer; }
-    .business-options input[type="radio"] { appearance: none; flex: 0 0 48px; height: 48px; border: 2px solid #333; border-radius: 50%; margin: 0; cursor: pointer; }
-    .business-options input[type="radio"]:checked { background: var(--gcds-color-blue-800, #26374a); background-clip: content-box; padding: 9px; }
-    .business-options input[type="radio"]:focus-visible { outline: 3px solid var(--gcds-input-focus-border); outline-offset: 2px; }
-    @media (forced-colors: active) { .business-options input[type="radio"] { appearance: auto; } }
+    .business-options { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .business-options > * { grid-area: 1 / 1; }
+    .business-options .intake-custom { align-self: end; margin: 0 0 var(--gcds-spacing-150) 8.5rem; min-width: 0; }
+    @container (max-width: 260px) {
+      .business-options .intake-custom { grid-row: 2; margin: 0; }
+    }
     .intake-actions { margin-top: var(--gcds-spacing-300); justify-content: flex-end; }
     @container (max-width: 540px) {
       .intake-head { flex-wrap: wrap; }
@@ -166,6 +166,7 @@
     .muted { color: #595959; font-size: 18px; }
     .actions { display: flex; gap: var(--gcds-spacing-150); align-items: center; flex-wrap: wrap; }
     .card.row { display: flex; align-items: center; justify-content: space-between; gap: var(--gcds-spacing-250); }
+    .roadmap-title { overflow-wrap: anywhere; }
     .filters { display: flex; align-items: center; justify-content: space-between; gap: var(--gcds-spacing-150); flex-wrap: wrap; margin-top: var(--gcds-spacing-750); }
     .pill { border: 1px solid #26374a; border-radius: 40px; padding: var(--gcds-spacing-75) var(--gcds-spacing-200); background: white; color: #333; font-size: 16px; }
     .pill.active { background: #26374a; color: white; }
@@ -278,7 +279,6 @@
       <gcds-button type="button" size="small" button-role="secondary" id="sign-out">Sign out</gcds-button>
     </div>
   </dialog>
-  <script src="assets/canadian-cities.js"></script>
   <script>
     const app = document.querySelector('#app');
     const nav = document.querySelector('#nav');
@@ -420,15 +420,36 @@
     ];
     const newIntake = () => ({ selected: [], text: '', custom: false, collapsed: false });
     const intakeLabel = id => intakeOptions.find(option => option[0] === id)[1];
+    const savedRoadmaps = [];
     const roadmapGoals = {
-      'Find funding': 'Use the Business Benefits Finder to shortlist programs. Check eligible costs and deadlines before spending.',
-      'Get permits': 'Contact the issuing offices to confirm which permits you need, what documents to submit and how much each application costs.',
-      'Find market data': 'Use Statistics Canada census profiles to compare local demographics with your target customers. Check Canadian Business Counts for businesses in your industry.',
-      'Hire staff': 'Write a job description, check local wage ranges on Job Bank and review payroll requirements before hiring.'
+      'Find funding': [
+        ['Estimate your funding needs', 'List project costs and subtract what you can cover yourself.', 'Set a funding target'],
+        ['Find matching programs', 'Use the Business Benefits Finder to search by location, industry and business stage.', 'Shortlist funding programs'],
+        ['Check eligibility', 'Confirm which expenses qualify and whether you need approval before spending.', 'Record deadlines and eligible costs'],
+        ['Prepare your application', 'Gather quotes, financial statements and a project budget for the program you chose.', 'Submit your application and keep the confirmation']
+      ],
+      'Get permits': [
+        ['List your business activities', 'Include where you work, what you sell and any changes you plan to make to the premises.', 'List activities and locations'],
+        ['Find permits and licences', 'Search BizPaL by municipality and business activity. Check local zoning rules with the municipality.', 'List the permits that may apply'],
+        ['Confirm requirements', 'Ask each issuing office about documents, fees, inspections and processing times.', 'Gather the required documents'],
+        ['Apply for permits', 'Submit each application and confirm when you can begin the regulated activity.', 'Record approvals and renewal dates']
+      ],
+      'Find market data': [
+        ['Define your market', 'Describe your likely customers and how far they would travel for your product or service.', 'Choose a customer group and service area'],
+        ['Research local demand', 'Use Statistics Canada census profiles to compare local demographics with your target customers.', 'Record the size of your potential market'],
+        ['Check the competition', 'Use Canadian Business Counts to compare the number of similar businesses across nearby communities.', 'Compare local competitors'],
+        ['Test your assumptions', 'Ask potential customers about their needs and what they pay for alternatives.', 'Update your sales forecast']
+      ],
+      'Hire staff': [
+        ['Define the role', 'List the duties, hours and skills the job requires.', 'Write a job description'],
+        ['Set a hiring budget', 'Compare local wages on Job Bank and budget for employer contributions and benefits.', 'Choose a pay range'],
+        ['Recruit candidates', 'Post the role and use the same job-related criteria to assess each applicant.', 'Interview candidates and make an offer'],
+        ['Prepare for the first day', 'Review applicable employment standards, payroll deductions and workplace safety requirements.', 'Set up payroll and plan orientation']
+      ]
     };
     const roadmapSteps = [
       { key: 'goal', question: 'What is your goal?', choices: Object.keys(roadmapGoals) },
-      { key: 'business', question: 'What is your business?', choices: ['Retail', 'Food services', 'Technology', 'Construction'] },
+      { key: 'business', question: 'What is your business?', choices: ['Retail', 'Food services', 'Technology', 'Construction', 'Other'] },
       { key: 'city', question: 'Where will your business be located?' },
       { key: 'stage', question: 'What stage is your business in?', choices: ['Planning', 'Starting up', 'Operating', 'Expanding'] }
     ];
@@ -454,21 +475,17 @@
     function roadmapFields(q) {
       const { key, question, choices } = roadmapSteps[q.step];
       if (key === 'city') {
-        return `<input id="roadmap-city" aria-label="City or town" list="cities" autocomplete="off" maxlength="120" value="${escapeText(q.city)}">
-          <datalist id="cities">${canadianCities.map(city => `<option value="${escapeText(city)}"></option>`).join('')}</datalist>`;
-      }
-      if (key === 'business') {
-        const radio = value => `<input type="radio" name="business" value="${value}" ${q.business === value ? 'checked' : ''}>`;
-        return `<fieldset class="business-options"><legend class="visually-hidden">${question}</legend>
-          ${choices.map(label => `<label>${radio(label)}${label}</label>`).join('')}
-          <div class="intake-custom">
-            <label>${radio('Other')}<span class="visually-hidden">Enter my own business type</span></label>
-            <div class="composer-field"><gcds-input input-id="business-type" name="other" label="Your business type" hide-label maxlength="120" value="${escapeText(q.other)}"></gcds-input><span class="composer-placeholder" aria-hidden="true" ${q.other ? 'hidden' : ''}>Or type in your own answer</span></div>
-          </div>
-        </fieldset>`;
+        return `<input type="text" id="roadmap-city" aria-label="City or town" autocomplete="off" maxlength="120" value="${escapeText(q.city)}">`;
       }
       const options = choices.map((label, i) => ({ id: `${key}-${i}`, label, value: label, checked: q[key] === label }));
-      return `<gcds-radios name="${key}" legend="${question}" hide-legend options='${escapeText(JSON.stringify(options))}'></gcds-radios>`;
+      const radios = `<gcds-radios name="${key}" legend="${question}" hide-legend options='${escapeText(JSON.stringify(options))}'></gcds-radios>`;
+      if (key !== 'business') return radios;
+      return `<div class="business-options">${radios}
+        <div class="intake-custom"><div class="composer-field">
+          <gcds-input input-id="business-type" name="other" label="Your business type" hide-label maxlength="120" value="${escapeText(q.other)}"></gcds-input>
+          <span class="composer-placeholder" aria-hidden="true" ${q.other ? 'hidden' : ''}>Type your answer</span>
+        </div></div>
+      </div>`;
     }
     function moveRoadmap(direction) {
       const q = state.intake;
@@ -487,9 +504,25 @@
         Operating: 'Review your sales and cash flow to see what you can afford.',
         Expanding: 'Estimate the extra staff, space and equipment you will need.'
       }[q.stage];
-      const next = roadmapGoals[q.goal];
-      answerIntake(`${q.goal}\nBusiness: ${business}\nLocation: ${city}\nStage: ${q.stage}`,
-        `Your roadmap: ${q.goal}\n\n1. ${first}\n\n2. Check BizPaL for permits and licences for your business (${business}) in ${city}.\n\n3. ${next}`);
+      const roadmap = {
+        title: `${q.goal}: ${business} in ${city}`,
+        stage: q.stage,
+        updated: new Date().toLocaleDateString('en-CA'),
+        steps: roadmapGoals[q.goal].map(([name, description, task], i) => ({
+          name, description, tasks: i === 0 ? [first, task] : [task], checked: [], expanded: i === 0
+        }))
+      };
+      if (state.signed) savedRoadmaps.push(roadmap);
+      openRoadmap(roadmap);
+    }
+    function openRoadmap(roadmap) {
+      resetConversation();
+      state.roadmap = roadmap;
+      state.page = 'overview';
+      state.activeSidebar = state.signed ? 'nav:roadmaps' : 'nav:home';
+      render();
+      scrollPageTo(0);
+      app.focus({ preventScroll: true });
     }
     function intakeStatus(q) {
       if (q.step !== undefined) return `Step ${q.step + 1} of ${roadmapSteps.length}`;
@@ -626,7 +659,11 @@
       return `<div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}${error}</div>${hiringQuestionOpen || state.intake ? adaptiveComposer() : composer(true, incorporateSuggestions())}`;
     }
     function roadmaps() {
-      return `<div class="page compact"><gcds-heading tag="h1">Roadmaps</gcds-heading><gcds-text margin-bottom="0">Roadmaps outline a detailed step by step guide to achieve your business goals.</gcds-text><div class="action-line">${button('Create new roadmap','create-roadmap','btn green')}</div><div class="card row"><div><strong>Expanding into Quebec</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Completed 1 of 4 steps<br>Last updated today</gcds-text></div>${button('Open','overview')}</div><div class="card row"><div><strong>Incorporating my business</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Completed 0 of 6 steps<br>Last updated on July 22nd, 2026</gcds-text></div>${button('Open','overview')}</div></div>${composer(true)}`;
+      const created = savedRoadmaps.map((roadmap, i) => {
+        const completed = roadmap.steps.filter(step => step.checked.length === step.tasks.length).length;
+        return `<div class="card row"><div><strong class="roadmap-title">${escapeText(roadmap.title)}</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Completed ${completed} of ${roadmap.steps.length} steps<br>Last updated: ${roadmap.updated}</gcds-text></div>${button('Open',`open-roadmap-${i}`)}</div>`;
+      }).reverse().join('');
+      return `<div class="page compact"><gcds-heading tag="h1">Roadmaps</gcds-heading><gcds-text margin-bottom="0">Roadmaps outline a detailed step by step guide to achieve your business goals.</gcds-text><div class="action-line">${button('Create new roadmap','create-roadmap','btn green')}</div>${created}<div class="card row"><div><strong>Expanding into Quebec</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Completed 1 of 4 steps<br>Last updated today</gcds-text></div>${button('Open','overview')}</div><div class="card row"><div><strong>Incorporating my business</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Completed 0 of 6 steps<br>Last updated on July 22nd, 2026</gcds-text></div>${button('Open','overview')}</div></div>${composer(true)}`;
     }
     function applications() {
       return `<div class="page compact"><gcds-heading tag="h1">Applications</gcds-heading><gcds-text margin-bottom="0">View the status of your applications.</gcds-text><div class="card row"><div><strong>Nuans application</strong><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted">Under review<br>Submitted September 12, 2026<br>Application number CX-2026-04811</gcds-text></div>${button('Open','application')}</div></div>${composer(true)}`;
@@ -640,13 +677,29 @@
       return `<div class="page compact"><div class="actions">${button('Back to messages','messages','link')}</div><div class="message-header"><gcds-heading tag="h1" margin-top="300" margin-bottom="150">${m.subject}</gcds-heading><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted"><strong>From:</strong> ${m.from}<br><strong>Date:</strong> ${m.date}${m.reference ? `<br><strong>Reference:</strong> ${m.reference}` : ''}</gcds-text></div><div class="message-body">${m.body.map(p => `<gcds-text>${p}</gcds-text>`).join('')}</div>${m.action ? `<div class="action-line">${button(m.action[0], m.action[1])}</div>` : ''}</div>${composer(true)}`;
     }
     function overview() {
-      const steps = [
+      const roadmap = state.roadmap;
+      const steps = roadmap?.steps || [
         { name: 'Register your business', description: 'Before you start operating in Quebec, register your business there and check for other permits your activities need.' },
         { name: 'Plan for French-language requirements', description: 'Quebec clients expect to be served in French. Plan French versions of the documents they see.' },
         { name: 'Check Quebec sales tax (QST)', description: 'Find out whether you need to register for the QST once you have customers in Quebec.' },
         { name: 'Line up funding', description: 'These programs match an established business that is growing. Check each program page to confirm you are eligible.' }
       ];
-      return `<div class="page"><div class="actions">${button('Start over','create-roadmap','link')}<span style="flex:1"></span>${button('Print roadmap','print')} ${button('Sign in to save roadmap','sign-in','btn')}</div><gcds-heading tag="h1" margin-top="650">Your roadmap</gcds-heading><gcds-heading tag="h2">Overview</gcds-heading><gcds-text margin-bottom="0">Here’s a 4 step roadmap that helps you start exploring your IT business in Quebec.</gcds-text>${steps.map((step,i) => `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125">${i === 3 ? button(`Step ${i+1}: ${step.name}`,'funding-step','link') : `<button type="button" class="link">Step ${i+1}: ${step.name}</button>`}</gcds-heading><gcds-text margin-bottom="0">${step.description}</gcds-text>${i === 0 ? `<gcds-checkboxes name="registration" legend="Registration tasks" options='[{"id":"register","value":"register","label":"Register with the Registraire des entreprises","checked":true},{"id":"permits","value":"permits","label":"Find other permits and licences for your activities in Quebec","checked":true}]'></gcds-checkboxes>` : ''}<gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Last updated: 2026-08-23</gcds-text></div>`).join('')}</div>${composer(true)}`;
+      const summary = roadmap ? `<strong class="roadmap-title">${escapeText(roadmap.title)}</strong><br>Business stage: ${escapeText(roadmap.stage)}` : 'Here’s a 4 step roadmap that helps you start exploring your IT business in Quebec.';
+      const cards = steps.map((step, i) => {
+        const title = `Step ${i+1}: ${step.name}`;
+        let heading = i === 3 ? button(title,'funding-step','link') : `<button type="button" class="link">${title}</button>`;
+        let tasks = '';
+        if (roadmap) {
+          const options = step.tasks.map((label, j) => ({ id: `task-${i}-${j}`, value: String(j), label, checked: step.checked.includes(String(j)) }));
+          heading = `<button type="button" class="link" data-action="toggle-step" aria-controls="tasks-${i}" aria-expanded="${step.expanded}" data-step="${i}">${title}</button>`;
+          tasks = `<div id="tasks-${i}" ${step.expanded ? '' : 'hidden'}><gcds-checkboxes data-step="${i}" name="tasks-${i}" legend="Step ${i+1} tasks" options='${escapeText(JSON.stringify(options))}'></gcds-checkboxes></div>`;
+        } else if (i === 0) {
+          tasks = `<gcds-checkboxes name="registration" legend="Registration tasks" options='[{"id":"register","value":"register","label":"Register with the Registraire des entreprises","checked":true},{"id":"permits","value":"permits","label":"Find other permits and licences for your activities in Quebec","checked":true}]'></gcds-checkboxes>`;
+        }
+        return `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125">${heading}</gcds-heading><gcds-text margin-bottom="0">${step.description}</gcds-text>${tasks}<gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Last updated: ${roadmap?.updated || '2026-08-23'}</gcds-text></div>`;
+      }).join('');
+      const save = roadmap && state.signed ? button('View roadmaps','roadmaps') : button('Sign in to save roadmap','sign-in','btn');
+      return `<div class="page"><div class="actions">${button('Start over','create-roadmap','link')}<span style="flex:1"></span>${button('Print roadmap','print')} ${save}</div><gcds-heading tag="h1" margin-top="650">Your roadmap</gcds-heading><gcds-heading tag="h2">Overview</gcds-heading><gcds-text margin-bottom="0">${summary}</gcds-text>${cards}</div>${composer(true)}`;
     }
     const programs = [
       {name:'BDC Financing for Tech Companies', tags:['Loan','Canada-wide'], category:'Loans', match:'✓ Top match', matchClass:'match', source:'BDC', url:'https://www.bdc.ca/en/financing', description:'BDC’s Loan for Tech Companies provides flexible, non-dilutive growth financing for Canadian technology businesses.', offers:'Loans for businesses in the technology sector.', eligibility:'Canadian technology businesses.', reason:'You run an operating technology services business.', deadline:'January 20th, 2027'},
@@ -733,6 +786,7 @@
       render.releaseHeight = setTimeout(() => { app.style.minHeight = ''; }, 1000);
     }
     function resetConversation() {
+      state.roadmap = null;
       state.requestId++;
       if (state.controller) state.controller.abort();
       state.controller = null;
@@ -767,6 +821,12 @@
       try {
         if (location.protocol === 'file:') throw new Error('Open this page through the local server at http://localhost:8765/ instead of opening the HTML file directly.');
         const history = state.messages.slice(-20);
+        if (state.roadmap && history.length === state.messages.length) {
+          const { title, stage, steps } = state.roadmap;
+          const context = steps.map((step, i) => `${i+1}. ${step.name}: ${step.description}`).join('\n');
+          const content = `${title}\nBusiness stage: ${stage}\n${context}\n\n${history[0].content}`;
+          if (content.length <= 4000) history[0] = { role: 'user', content };
+        }
         while (history.length > 1 && new TextEncoder().encode(JSON.stringify({ messages: history })).length > 60000) history.shift();
         const response = await fetch('/api/chat', {
           method: 'POST',
@@ -796,7 +856,7 @@
     }
     function ask(question) {
       if (state.busy || !question.trim()) return;
-      if (question.trim().toLowerCase() === 'build a roadmap' || (state.page === 'home' && question === roadmapQuestion)) return startRoadmap();
+      if (question.trim().toLowerCase() === 'build a roadmap' || question === roadmapQuestion) return startRoadmap();
       const startingFunding = state.page === 'funding' || state.page === 'funding-step';
       if (startingFunding) {
         const fundingStep = state.page === 'funding-step';
@@ -870,6 +930,13 @@
       if (target.dataset.query) { ask(target.dataset.query); return; }
       if (target.dataset.filter) { state.filter = target.dataset.filter; render(); document.querySelector(`[data-filter="${state.filter}"]`).focus(); return; }
       const action = target.dataset.action;
+      if (action === 'toggle-step') {
+        const step = state.roadmap.steps[target.dataset.step];
+        step.expanded = !step.expanded;
+        target.setAttribute('aria-expanded', step.expanded);
+        document.getElementById(target.getAttribute('aria-controls')).hidden = !step.expanded;
+        return;
+      }
       if (action === 'feedback-yes' || action === 'feedback-no') {
         const id = target.closest('[data-feedback-id]').dataset.feedbackId;
         const scroll = pageScroller().scrollTop;
@@ -882,6 +949,13 @@
       if (action === 'retry-chat') { sendConversation(); return; }
       if (action === 'address-example') { ask('Please update my mailing address to 120 Bank Street, Suite 400, Ottawa, ON K1P 5N2.'); return; }
       cancelPendingReply();
+      if (action.startsWith('open-roadmap-')) return openRoadmap(savedRoadmaps[action.slice('open-roadmap-'.length)]);
+      if (action === 'sign-in' && state.page === 'overview' && state.roadmap && !state.signed) {
+        state.signed = true;
+        savedRoadmaps.push(state.roadmap);
+        return openRoadmap(state.roadmap);
+      }
+      if (action !== 'print') state.roadmap = null;
       if (action === 'address-cancel' || action === 'address-undo') {
         state.addressMessage = '';
         state.addressDraft = '';
@@ -968,6 +1042,10 @@
       }
     });
     document.addEventListener('gcdsChange', event => {
+      if (event.target.matches?.('gcds-checkboxes[data-step]')) {
+        state.roadmap.steps[event.target.dataset.step].checked = [...event.target.value];
+        return;
+      }
       const q = state.intake;
       if (q && event.target.matches?.('.intake gcds-radios')) {
         q[roadmapSteps[q.step].key] = event.detail;
@@ -985,9 +1063,8 @@
       syncIntake();
     });
     document.addEventListener('input', event => {
-      if (event.target.matches('.business-options input[type="radio"]')) state.intake.business = event.target.value;
-      else if (event.target.id === 'roadmap-city') state.intake.city = event.target.value;
-      else return;
+      if (event.target.id !== 'roadmap-city') return;
+      state.intake.city = event.target.value;
       syncIntake();
     });
     document.addEventListener('keydown', event => {
@@ -999,7 +1076,7 @@
       if (event.target.matches('.business-options gcds-input') && state.intake) {
         state.intake.other = event.detail;
         state.intake.business = 'Other';
-        app.querySelector('.business-options [value="Other"]').checked = true;
+        app.querySelector('.business-options gcds-radios').value = 'Other';
         app.querySelector('.business-options .composer-placeholder').hidden = !!event.detail;
         syncIntake();
       }
