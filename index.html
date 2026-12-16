@@ -410,7 +410,7 @@
       { role: 'user', content: 'What would a good first week look like?' },
       { role: 'assistant', content: 'Before the first day, arrange the developer’s equipment, accounts and access. Introduce the team, explain how you communicate and review work, and assign a small, well-scoped task. Schedule time for questions and regular check-ins so the new employee can get support.' },
       { role: 'user', content: 'Can you summarize the next steps?' },
-      { role: 'assistant', content: '1. Define the role, working arrangements and budget.\n2. Write an inclusive job posting and choose consistent selection criteria.\n3. Interview candidates and prepare an offer.\n4. Check applicable employment and payroll requirements.\n5. Set up equipment, access and an onboarding plan.\n\nI can go deeper on any of these. What would you like help with next? Pick the topics below, or type your own answer.' }
+      { role: 'assistant', content: '1. Define the role, working arrangements and budget.\n2. Write an inclusive job posting and choose consistent selection criteria.\n3. Interview candidates and prepare an offer.\n4. Check applicable employment and payroll requirements.\n5. Set up equipment, access and an onboarding plan.\n\nI can go deeper on any of these. What would you like help with next? Select “Pick topics to cover next” or type your own question.' }
     ];
     const intakeQuestion = 'What would you like help with?';
     const intakeSub = 'Pick all that apply';
@@ -792,7 +792,6 @@
         resetConversation();
         state.messages = hiringMessages.map(message => ({ ...message }));
         state.sampleConversation = true;
-        state.intake = newIntake();
       }
       if (action === 'address') state.addressNotice = '';
       if (action === 'sign-in') { state.signed = true; state.page = 'home'; state.tab = 'question'; state.activeSidebar = 'nav:home'; }
