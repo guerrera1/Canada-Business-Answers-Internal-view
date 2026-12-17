@@ -178,7 +178,7 @@
     ];
 
     const agents = [
-      { slug: 'programs', name: 'Programs', records: '1,696', badge: 'New' },
+      { slug: 'programs', name: 'Programs', records: '1,696', badge: '14 new records' },
       { slug: 'permits', name: 'Permits', records: '14,794' },
       { slug: 'market', name: 'Market data', records: '24,937' },
       { slug: 'peer_benchmarks', name: 'Peer benchmarks', records: '71,168' },
@@ -278,7 +278,7 @@
       document.querySelector('#stats').innerHTML = statCards(stats);
       document.querySelector('#agents').innerHTML = agents.map(a => `
         <gcds-card card-title="${escape(a.name)}" card-title-tag="h3" href="https://d212ztjyym22s2.cloudfront.net/agents/${a.slug}"${a.badge ? ` badge="${escape(a.badge)}"` : ''}>
-          <p class="agent-records">Indexed records: <strong>${a.records}</strong></p>
+          <p class="agent-records">Total records: <strong>${a.records}</strong></p>
         </gcds-card>`).join('');
       document.querySelector('#activity-tables').innerHTML = activity.map(([title, header, rows]) => {
         const columns = [
