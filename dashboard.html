@@ -188,15 +188,15 @@
     ];
 
     const activity = [
-      ['Most active agents', 'Agent', [
+      ['Most active agents', 'Agent', 'Times used', [
         ['Programs', 33], ['Peer benchmarks', 10], ['Market data', 8], ['Permits', 7],
         ['Trade data', 6], ['Tax guidance', 2], ['Utility', 1],
       ]],
-      ['Top asks', 'Ask', [
+      ['Top asks', 'Ask', 'Times asked', [
         ['programs', 36], ['grants', 23], ['market', 10], ['permits', 9],
         ['market_data', 6], ['trade', 6], ['peer_benchmarks', 6],
       ]],
-      ['Top goals', 'Goal', [
+      ['Top goals', 'Goal', 'Count', [
         ['sell_internationally', 15], ['increase_productivity', 12], ['buy_equipment', 11],
         ['start_business', 9], ['grow_expand', 9], ['hire_train', 6], ['rd_innovate', 2],
       ]],
@@ -280,10 +280,10 @@
         <gcds-card card-title="${escape(a.name)}" card-title-tag="h3" href="https://d212ztjyym22s2.cloudfront.net/agents/${a.slug}"${a.badge ? ` badge="${escape(a.badge)}"` : ''}>
           <p class="agent-records">Total records: <strong>${a.records}</strong></p>
         </gcds-card>`).join('');
-      document.querySelector('#activity-tables').innerHTML = activity.map(([title, header, rows]) => {
+      document.querySelector('#activity-tables').innerHTML = activity.map(([title, header, countHeader, rows]) => {
         const columns = [
           { field: 'label', header, rowHeader: true },
-          { field: 'count', header: 'Count', alignment: 'end' },
+          { field: 'count', header: countHeader, alignment: 'end' },
         ];
         const data = rows.map(([label, count]) => ({ label, count }));
         return `
