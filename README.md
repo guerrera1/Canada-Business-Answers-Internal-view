@@ -15,6 +15,8 @@ switch between them:
   activity by date and shows usage, costs, feedback and daily totals.
   [Requests by region](dashboard.html?report=region) compares sample request
   counts and positive feedback across all 13 provinces and territories.
+  [Industry breakdown](dashboard.html?report=industry) shows sample request
+  volumes, sector shares, quality metrics and business types by industry.
 
   `assets/canada.svg` uses simplified [Natural Earth 1:10m Admin 1 boundaries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/)
   in Statistics Canada Lambert (EPSG:3347). Select a region on the map or in the table.

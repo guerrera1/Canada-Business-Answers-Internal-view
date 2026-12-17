@@ -8,6 +8,7 @@
   <script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.esm.js"></script>
   <link rel="stylesheet" href="assets/site-nav.css?v=4">
   <link rel="stylesheet" href="assets/regions.css?v=2">
+  <link rel="stylesheet" href="assets/industry.css">
   <style>
     :root { --cba-border: #7d828b; --cba-navy: #26374a; color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; }
     body { margin: 0; }
@@ -193,10 +194,11 @@
     const report = new URLSearchParams(location.search).get('report');
     const byRegion = report === 'region';
     const reporting = report === 'analytics';
-    const regionUrl = 'dashboard.html?report=region';
+    const byIndustry = report === 'industry';
+    const reports = { chart: 'analytics', map: 'region', folder: 'industry' };
     const navItem = (icon, label) => {
-      const href = icon === 'chart' ? 'dashboard.html?report=analytics' : icon === 'map' ? regionUrl : icon === 'dashboard' ? 'dashboard.html' : '#';
-      const current = (byRegion && icon === 'map') || (reporting && icon === 'chart');
+      const href = reports[icon] ? `dashboard.html?report=${reports[icon]}` : icon === 'dashboard' ? 'dashboard.html' : '#';
+      const current = report === reports[icon];
       return `<gcds-nav-link href="${href}" title="${escape(label)}" ${current ? 'current' : ''}><span class="nav-item">${icons[icon]}<span class="nav-label">${escape(label)}</span></span></gcds-nav-link>`;
     };
 
@@ -245,12 +247,13 @@
     const statCards = items => items.map(([label, value]) =>
       `<div class="kpi-card"><gcds-text class="kpi-value" margin-bottom="0">${value}</gcds-text><gcds-text class="kpi-label" text-role="secondary" margin-bottom="0">${escape(label)}</gcds-text></div>`).join('');
 
-    if (byRegion || reporting) {
-      const title = byRegion ? 'Requests by region' : 'Reporting & Analytics';
+    if (byRegion || reporting || byIndustry) {
+      const title = byIndustry ? 'Industry breakdown' : byRegion ? 'Requests by region' : 'Reporting & Analytics';
       document.title = `${title} – Canada Business Answers Hub`;
       const main = document.querySelector('.main-inner');
       main.textContent = `Loading ${title}…`;
-      const module = byRegion ? import('./assets/regions.js?v=2') : import('./assets/reporting.js?v=1');
+      const module = byIndustry ? import('./assets/industry.js') :
+        byRegion ? import('./assets/regions.js?v=2') : import('./assets/reporting.js?v=1');
       module.then(report => report.render(main, statCards)).catch(error => {
         main.textContent = 'The report could not load. Refresh the page to try again.';
         console.error(error);
