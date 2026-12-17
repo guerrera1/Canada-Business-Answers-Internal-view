@@ -45,9 +45,18 @@ gcds-top-nav { --gcds-top-nav-max-width: none; --gcds-top-nav-width-constrained:
 .sidebar-toggle:focus-visible { outline: 3px solid var(--gcds-link-focus-background); outline-offset: 2px; }
 .sidebar-toggle img { width: 20px; height: 20px; }
 
-/* On narrow screens the top nav collapses to a Menu button; place Sign out beside it */
-@media screen and (max-width: 48em) {
-  .menu-row { display: flex; align-items: center; gap: .75rem; padding-right: 1.5rem; }
-  .menu-row gcds-top-nav { flex: 1; min-width: 0; }
+.mobile-only { display: none !important; }
+@media screen and (width < 48em) {
+  .mobile-only { display: block !important; }
+  .menu-row #header-signout { display: none; }
+  .menu-row { display: flex; align-items: flex-start; gap: .75rem; padding-inline: 1.5rem; }
+  .menu-row gcds-top-nav { flex: 1; min-width: 0; --gcds-top-nav-width-full: 100%; --gcds-nav-group-mobile-height: 100dvh; --gcds-nav-group-mobile-border-radius: 0; }
+  .menu-row li { list-style: none; }
+  .menu-row .product-heading { margin-top: 1rem; border-top: 1px solid #d9dbde; padding: 1rem; }
+  .menu-row > div {
+    margin-top: var(--gcds-nav-group-mobile-trigger-margin);
+    --gcds-button-font-mobile: 500 1rem/1.5rem "Noto Sans", sans-serif;
+    --gcds-button-mobile-margin: 0;
+  }
   .menu-row .signout { position: static; transform: none; }
 }

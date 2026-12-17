@@ -6,7 +6,7 @@
   <title>Dashboard – Canada Business Answers Hub</title>
   <link id="gcds-styles" rel="stylesheet" href="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.css">
   <script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.esm.js"></script>
-  <link rel="stylesheet" href="assets/site-nav.css?v=3">
+  <link rel="stylesheet" href="assets/site-nav.css?v=4">
   <link rel="stylesheet" href="assets/regions.css?v=2">
   <style>
     :root { --cba-border: #7d828b; --cba-navy: #26374a; color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; }
@@ -36,11 +36,9 @@
     @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
     .main { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; }
     .main-inner { max-width: 1170px; margin: 0 auto; }
-    @media screen and (max-width: 48em) {
+    @media screen and (width < 48em) {
       .shell { flex-direction: column; }
-      .sidebar, .sidebar.collapsed { flex: none; border-right: 0; border-bottom: 1px solid #d9dbde; }
-      .sidebar-top { position: static; max-height: none; }
-      .sidebar-toggle { display: none; }
+      .sidebar { display: none; }
       .main { padding: 1.5rem 1rem 3rem; }
     }
 
@@ -49,9 +47,27 @@
     .kpi-card { background: #fff; padding: 24px 0; display: flex; flex-direction: column; justify-content: flex-start; }
     @media (max-width: 64em) { .kpi-row { grid-template-columns: repeat(2, auto); } }
     @media (max-width: 30em) { .kpi-row { grid-template-columns: 1fr; } }
-    .kpi-card p { margin: 0; max-width: none; }
-    .kpi-value { font-family: var(--gcds-font-families-heading, "Lato", sans-serif); font-weight: 700; font-size: 29px; line-height: 40px; color: #000; }
-    .kpi-label { font-family: var(--gcds-font-families-body, "Noto Sans", sans-serif); font-size: 20px; line-height: 32px; color: #595959; }
+    .kpi-value::part(text) { font: var(--gcds-font-h3); font-variant-numeric: tabular-nums; }
+    @media (max-width: 48em) {
+      .kpi-value::part(text) { font: var(--gcds-font-h3-mobile); font-variant-numeric: tabular-nums; }
+    }
+
+    .main-inner.reporting { max-width: 1472px; container-type: inline-size; font-variant-numeric: tabular-nums; }
+    .report-heading, .report-dates, .report-dates label { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+    .report-heading { justify-content: space-between; }
+    .report-dates input { padding: .5rem; border: 2px solid #333; border-radius: 4px; font: inherit; }
+    .report-dates input:focus-visible { outline: 3px solid var(--gcds-color-blue-700, #0535d2); outline-offset: 2px; }
+    .reporting .kpi-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1.5rem; }
+    .reporting .kpi-card { padding-block: 1rem; }
+    .report-table { overflow-x: auto; }
+    .reporting [role="alert"] { color: var(--gcds-text-danger, #b00); }
+    @container (width < 60rem) {
+      .reporting .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @container (width < 28rem) {
+      .reporting .kpi-row { grid-template-columns: 1fr; }
+      .report-dates label { width: 100%; justify-content: space-between; }
+    }
 
     /* Locked notice */
     .locked {
@@ -75,6 +91,7 @@
   <gcds-header lang-href="#" skip-to-href="#main">
     <div slot="menu" class="menu-row">
       <gcds-top-nav label="Main menu">
+        <li class="mobile-only product-heading"><strong role="heading" aria-level="2">Switch products</strong></li>
         <gcds-nav-link href="index.html">Canada Business Answers</gcds-nav-link>
         <gcds-nav-link href="dashboard.html" current>Dashboard</gcds-nav-link>
         <gcds-nav-group menu-label="Test environments submenu" open-trigger="Test environments">
@@ -173,15 +190,27 @@
     ];
 
     const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-    const byRegion = new URLSearchParams(location.search).get('report') === 'region';
+    const report = new URLSearchParams(location.search).get('report');
+    const byRegion = report === 'region';
+    const reporting = report === 'analytics';
     const regionUrl = 'dashboard.html?report=region';
     const navItem = (icon, label) => {
-      const href = icon === 'map' ? regionUrl : icon === 'dashboard' ? 'dashboard.html' : '#';
-      const current = byRegion && icon === 'map';
+      const href = icon === 'chart' ? 'dashboard.html?report=analytics' : icon === 'map' ? regionUrl : icon === 'dashboard' ? 'dashboard.html' : '#';
+      const current = (byRegion && icon === 'map') || (reporting && icon === 'chart');
       return `<gcds-nav-link href="${href}" title="${escape(label)}" ${current ? 'current' : ''}><span class="nav-item">${icons[icon]}<span class="nav-label">${escape(label)}</span></span></gcds-nav-link>`;
     };
 
     const sidebar = document.querySelector('#sidebar');
+    const topNav = document.querySelector('gcds-top-nav');
+    const mobileLayout = matchMedia('screen and (width < 48em)');
+    function renderMobileNav() {
+      topNav.querySelectorAll('.mobile-task').forEach(item => item.remove());
+      if (!mobileLayout.matches) return;
+      topNav.insertAdjacentHTML('afterbegin', navSections.map(([group, items]) =>
+        `<gcds-nav-group class="mobile-task" menu-label="${escape(group)}" open-trigger="${escape(group)}">${items.map(([icon, label]) => navItem(icon, label)).join('')}</gcds-nav-group>`).join(''));
+    }
+    mobileLayout.addEventListener('change', renderMobileNav);
+    renderMobileNav();
     const sideNav = document.querySelector('#admin-nav');
     const toggle = document.querySelector('#toggle-nav');
     let navOpen = true;
@@ -214,14 +243,16 @@
     renderSidebar();
 
     const statCards = items => items.map(([label, value]) =>
-      `<div class="kpi-card"><p class="kpi-value">${value}</p><p class="kpi-label">${escape(label)}</p></div>`).join('');
+      `<div class="kpi-card"><gcds-text class="kpi-value" margin-bottom="0">${value}</gcds-text><gcds-text class="kpi-label" text-role="secondary" margin-bottom="0">${escape(label)}</gcds-text></div>`).join('');
 
-    if (byRegion) {
-      document.title = 'Requests by region – Canada Business Answers Hub';
+    if (byRegion || reporting) {
+      const title = byRegion ? 'Requests by region' : 'Reporting & Analytics';
+      document.title = `${title} – Canada Business Answers Hub`;
       const main = document.querySelector('.main-inner');
-      main.textContent = 'Loading regional report…';
-      import('./assets/regions.js?v=2').then(report => report.render(main, statCards)).catch(error => {
-        main.textContent = 'The regional report could not load. Refresh the page to try again.';
+      main.textContent = `Loading ${title}…`;
+      const module = byRegion ? import('./assets/regions.js?v=2') : import('./assets/reporting.js?v=1');
+      module.then(report => report.render(main, statCards)).catch(error => {
+        main.textContent = 'The report could not load. Refresh the page to try again.';
         console.error(error);
       });
     } else {

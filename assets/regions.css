@@ -45,7 +45,6 @@
   .regions .kpi-card { padding: .75rem 0; }
 }
 @container (max-width: 32rem) {
-  .regions .kpi-label, .map-key { font-size: .875rem; line-height: 1.5; }
-  .regions .kpi-value { font-size: 1.5rem; }
+  .regions .kpi-label::part(text), .map-key { font-size: .875rem; line-height: 1.5; }
   .map-view text { font-size: 26px; }
 }

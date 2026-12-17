@@ -11,10 +11,16 @@ switch between them:
 - **Canada Business Answers** (`index.html`): the business chat assistant.
 - **Dashboard** (`dashboard.html`): an admin dashboard with platform usage,
   regional search activity and agent coverage (sample data).
+  [Reporting & Analytics](dashboard.html?report=analytics) filters sample
+  activity by date and shows usage, costs, feedback and daily totals.
   [Requests by region](dashboard.html?report=region) compares sample request
   counts and positive feedback across all 13 provinces and territories.
+
   `assets/canada.svg` uses simplified [Natural Earth 1:10m Admin 1 boundaries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/)
   in Statistics Canada Lambert (EPSG:3347). Select a region on the map or in the table.
+
+On mobile, **Menu** contains the current product's navigation and a **Switch products**
+section. In Canada Business Answers, **New conversation** stays beside **Menu**.
 
 ## View online
 
