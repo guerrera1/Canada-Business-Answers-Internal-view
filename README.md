@@ -10,7 +10,8 @@ switch between them:
 
 - **Canada Business Answers** (`index.html`): the business chat assistant.
 - **Dashboard** (`dashboard.html`): an admin dashboard with platform usage,
-  regional search activity and agent coverage (sample data).
+  indexed record counts by agent and activity rankings (sample data).
+  Agent cards link to the corresponding agent pages in the deployed prototype.
   [Reporting & Analytics](dashboard.html?report=analytics) filters sample
   activity by date and shows usage, costs, feedback and daily totals.
   [Requests by region](dashboard.html?report=region) compares sample request

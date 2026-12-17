@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="assets/regions.css?v=2">
   <link rel="stylesheet" href="assets/industry.css">
   <style>
-    :root { --cba-border: #7d828b; --cba-navy: #26374a; color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; }
+    :root { --cba-navy: #26374a; color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; }
     body { margin: 0; }
 
     /* Shell */
@@ -70,22 +70,19 @@
       .report-dates label { width: 100%; justify-content: space-between; }
     }
 
-    /* Locked notice */
-    .locked {
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      border: 1px dashed var(--cba-border); border-radius: 4px;
-      padding: .75rem 1rem; margin-bottom: .5rem;
+    .overview-section { container-type: inline-size; }
+    .overview-grid { display: grid; gap: var(--gcds-spacing-300); }
+    .overview-grid > * { min-width: 0; }
+    .agent-records { margin: 0; font: var(--gcds-font-text); }
+    .activity-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; }
+    .activity-heading small { color: var(--gcds-text-secondary); }
+    .activity-tables { font-variant-numeric: tabular-nums; }
+    @container (width >= 30rem) {
+      #agents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    .locked p { margin: 0; display: flex; align-items: center; gap: .75rem; color: var(--cba-navy); font-size: .9rem; }
-
-    .section-head { display: flex; align-items: baseline; gap: .75rem; }
-    .section-head small { font-size: .75rem; color: var(--cba-navy); }
-
-    /* Agent card slot content */
-    .agent-body .eyebrow { text-transform: uppercase; font-size: .75rem; margin: 0; letter-spacing: .02em; }
-    .agent-body .count { font-size: 1.5rem; margin: 0 0 .5rem; }
-    .agent-body .meta { font-size: .75rem; margin: 0 0 .35rem; text-transform: uppercase; }
-    .agent-body .meta .note { text-transform: none; }
+    @container (width >= 52rem) {
+      .overview-grid, #agents { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -134,17 +131,18 @@
 
         <div id="stats" class="kpi-row"></div>
 
-        <div class="section-head">
-          <gcds-heading tag="h2" margin-top="500" margin-bottom="200">Regional search activity</gcds-heading>
-          <small>Since 2026-10-31</small>
-        </div>
-        <div class="locked">
-          <p id="locked-text">Unlock admin access to view popular searches by region.</p>
-          <gcds-button size="small">Unlock</gcds-button>
-        </div>
+        <section class="overview-section">
+          <gcds-heading tag="h2" margin-top="300" margin-bottom="200">Agents</gcds-heading>
+          <div class="overview-grid" id="agents"></div>
+        </section>
 
-        <gcds-heading tag="h2" margin-top="300" margin-bottom="200">Agents</gcds-heading>
-        <gcds-grid id="agents" columns="1fr" columns-tablet="repeat(auto-fill, minmax(14rem, 1fr))" columns-desktop="repeat(auto-fill, minmax(14rem, 1fr))" gap="300"></gcds-grid>
+        <section class="overview-section">
+          <div class="activity-heading">
+            <gcds-heading tag="h2" margin-top="500" margin-bottom="200">Activity</gcds-heading>
+            <small>Since <time datetime="2026-11-17">2026-11-17</time></small>
+          </div>
+          <div class="overview-grid activity-tables" id="activity-tables"></div>
+        </section>
       </div>
     </main>
   </div>
@@ -164,7 +162,6 @@
       agents: svg('<circle cx="12" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/>'),
       star: svg('<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/>'),
       gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
-      lock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
     };
 
     const navSections = [
@@ -181,13 +178,28 @@
     ];
 
     const agents = [
-      { name: 'Programs', records: '1,597', updated: '2026-11-18', note: '(eligibility agent)', badge: 'Promote programs' },
-      { name: 'Permits', records: '14,794' },
-      { name: 'Market data', records: '24,937', updated: '2026-08-21', note: '(ingest update)' },
-      { name: 'Peer benchmarks', records: '71,168' },
-      { name: 'Trade data', records: '662,244', extra: '+ CBSA Customs Tariff API (live)' },
-      { name: 'Tax guidance', records: '524', updated: '2026-11-29', note: '(ingest update)' },
-      { name: 'Utility', records: '46,021', updated: '2026-08-07', note: '(ingest update)' },
+      { slug: 'programs', name: 'Programs', records: '1,696', badge: 'New' },
+      { slug: 'permits', name: 'Permits', records: '14,794' },
+      { slug: 'market', name: 'Market data', records: '24,937' },
+      { slug: 'peer_benchmarks', name: 'Peer benchmarks', records: '71,168' },
+      { slug: 'trade', name: 'Trade data', records: '662,244' },
+      { slug: 'tax', name: 'Tax guidance', records: '524' },
+      { slug: 'utility', name: 'Utility', records: '46,021' },
+    ];
+
+    const activity = [
+      ['Most active agents', 'Agent', [
+        ['Programs', 33], ['Peer benchmarks', 10], ['Market data', 8], ['Permits', 7],
+        ['Trade data', 6], ['Tax guidance', 2], ['Utility', 1],
+      ]],
+      ['Top asks', 'Ask', [
+        ['programs', 36], ['grants', 23], ['market', 10], ['permits', 9],
+        ['market_data', 6], ['trade', 6], ['peer_benchmarks', 6],
+      ]],
+      ['Top goals', 'Goal', [
+        ['sell_internationally', 15], ['increase_productivity', 12], ['buy_equipment', 11],
+        ['start_business', 9], ['grow_expand', 9], ['hire_train', 6], ['rd_innovate', 2],
+      ]],
     ];
 
     const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -264,16 +276,21 @@
 
     function renderOverview() {
       document.querySelector('#stats').innerHTML = statCards(stats);
-      document.querySelector('#locked-text').insertAdjacentHTML('afterbegin', icons.lock);
       document.querySelector('#agents').innerHTML = agents.map(a => `
-        <gcds-card card-title="${escape(a.name)}" card-title-tag="h3" href="#agents/${a.name.toLowerCase().replace(/\s+/g, '-')}"${a.badge ? ` badge="${escape(a.badge)}"` : ''}>
-          <div class="agent-body">
-            <p class="eyebrow">Indexed records</p>
-            <p class="count">${a.records}</p>
-            ${a.extra ? `<p class="meta"><span class="note">${escape(a.extra)}</span></p>` : ''}
-            <p class="meta">Last updated: ${a.updated ?? '—'} ${a.note ? `<span class="note">${escape(a.note)}</span>` : ''}</p>
-          </div>
+        <gcds-card card-title="${escape(a.name)}" card-title-tag="h3" href="https://d212ztjyym22s2.cloudfront.net/agents/${a.slug}"${a.badge ? ` badge="${escape(a.badge)}"` : ''}>
+          <p class="agent-records">Indexed records: <strong>${a.records}</strong></p>
         </gcds-card>`).join('');
+      document.querySelector('#activity-tables').innerHTML = activity.map(([title, header, rows]) => {
+        const columns = [
+          { field: 'label', header, rowHeader: true },
+          { field: 'count', header: 'Count', alignment: 'end' },
+        ];
+        const data = rows.map(([label, count]) => ({ label, count }));
+        return `
+          <gcds-table columns="${escape(JSON.stringify(columns))}" data="${escape(JSON.stringify(data))}">
+            <gcds-heading slot="caption" tag="h3" margin-top="0" margin-bottom="100">${escape(title)}</gcds-heading>
+          </gcds-table>`;
+      }).join('');
     }
   </script>
 </body>
