@@ -41,7 +41,6 @@ export async function render(main, statCards) {
       </div>
     </div>
     <p id="date-error" role="alert" hidden></p>
-    <gcds-text>Sample data for November 17 to December 17, 2026. Today refers to December 17.</gcds-text>
     <gcds-details details-title="Data definitions">
       <gcds-table id="definitions"><span slot="caption">Reporting metrics</span></gcds-table>
     </gcds-details>
