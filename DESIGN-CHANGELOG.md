@@ -220,7 +220,7 @@ The screenshots show the initial design, before these revisions:
 
 Neighbouring regions used to cover part of the outline. The map now draws a white edge and a 3 px dark outline above the regions without changing the geography or keyboard order. Keyboard focus uses a 4 px blue outline. The selected region keeps its grey fill and underlined label.
 
-The map and legend share the [GCDS colour palette](https://design-system.canada.ca/en/foundations/colour/): grey 100 for zero requests or missing sentiment, then blue 200, 350, 550 and 750. The regional ranking uses `gcds-text` in the table's caption slot for both measures.
+The map and legend share the [GCDS colour palette](https://design-system.canada.ca/en/foundations/colour/): grey 100 for zero requests or missing sentiment, then blue 200, 350, 550 and 750. The regional ranking description sits above the table in `gcds-text` with GCDS spacing below it. A visually hidden caption gives the table the same accessible name for each measure.
 
 Both comparisons show Alberta selected and the pointer over Ontario. Compare Alberta's eastern border with Saskatchewan and Ontario's border with Quebec.
 

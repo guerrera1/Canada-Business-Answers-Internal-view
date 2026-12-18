@@ -53,8 +53,9 @@ export async function render(main, statCards) {
       </section>
       <section>
         <gcds-heading tag="h2" margin-top="0" margin-bottom="100">Regional ranking</gcds-heading>
+        <gcds-text class="ranking-description" margin-bottom="200"></gcds-text>
         <gcds-table>
-          <gcds-text slot="caption" margin-bottom="0"></gcds-text>
+          <span slot="caption" class="visually-hidden"></span>
           <template slot="cell:name">
             <button type="button" data-bind="name" data-bind-data-region="code" data-bind-aria-pressed="pressed"></button>
           </template>
@@ -177,8 +178,10 @@ export async function render(main, statCards) {
     });
     main.querySelector('.map-key').innerHTML = bins.map((bin, i) =>
       `<span class="level-${i}">${bin}</span>`).join('');
-    table.querySelector('[slot="caption"]').textContent = volume
+    const description = volume
       ? 'Requests by region and change from the previous 30 days.' : 'Share of requests with positive feedback by region.';
+    main.querySelector('.ranking-description').textContent = description;
+    table.querySelector('[slot="caption"]').textContent = description;
     table.columns = [
       { field: 'name', header: 'Region', rowHeader: true, slotted: true },
       { field: 'value', header: label, alignment: 'end' },

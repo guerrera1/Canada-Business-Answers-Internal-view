@@ -7,7 +7,7 @@
   <link id="gcds-styles" rel="stylesheet" href="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.css">
   <script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.esm.js"></script>
   <link rel="stylesheet" href="assets/site-nav.css?v=4">
-  <link rel="stylesheet" href="assets/regions.css?v=3">
+  <link rel="stylesheet" href="assets/regions.css?v=4">
   <link rel="stylesheet" href="assets/industry.css">
   <style>
     :root { --cba-navy: #26374a; color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; }
@@ -261,7 +261,7 @@
       const main = document.querySelector('.main-inner');
       main.textContent = `Loading ${title}…`;
       const module = byIndustry ? import('./assets/industry.js') :
-        byRegion ? import('./assets/regions.js?v=3') : import('./assets/reporting.js?v=1');
+        byRegion ? import('./assets/regions.js?v=4') : import('./assets/reporting.js?v=1');
       module.then(report => report.render(main, statCards)).catch(error => {
         main.textContent = 'The report could not load. Refresh the page to try again.';
         console.error(error);
