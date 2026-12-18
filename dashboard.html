@@ -74,8 +74,6 @@
     .overview-grid { display: grid; gap: var(--gcds-spacing-300); }
     .overview-grid > * { min-width: 0; }
     .agent-records { margin: 0; font: var(--gcds-font-text); }
-    .activity-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; }
-    .activity-heading small { color: var(--gcds-text-secondary); }
     .activity-tables { font-variant-numeric: tabular-nums; }
     @container (width >= 30rem) {
       #agents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -137,10 +135,8 @@
         </section>
 
         <section class="overview-section">
-          <div class="activity-heading">
-            <gcds-heading tag="h2" margin-top="500" margin-bottom="200">Activity</gcds-heading>
-            <small>Since <time datetime="2026-11-17">2026-11-17</time></small>
-          </div>
+          <gcds-heading tag="h2" margin-top="500" margin-bottom="200">Activity</gcds-heading>
+          <gcds-text margin-bottom="200">Last updated on <time datetime="2026-12-17">December 17, 2026</time></gcds-text>
           <div class="overview-grid activity-tables" id="activity-tables"></div>
         </section>
       </div>

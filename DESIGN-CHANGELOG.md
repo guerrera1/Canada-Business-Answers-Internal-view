@@ -196,10 +196,11 @@ Agents now appear directly below the usage metrics. Each GCDS card pairs a click
 
 The new Activity section shows three GCDS tables side by side on desktop: Most active agents, Top asks and Top goals. On mobile, the tables stack below the agent cards.
 
-The screenshots show the initial design, before two December 17 revisions:
+The screenshots show the initial design, before these revisions:
 
 - [Agent cards `0a75ee0`](https://github.com/guerrera1/Canada-Business-Answers-Internal-view/commit/0a75ee01a2d3df1c117be356b9bd264e5585a84f) changed "Indexed records:" to "Total records:" and the Programs badge from "New" to "14 new records".
 - [Activity tables `2511320`](https://github.com/guerrera1/Canada-Business-Answers-Internal-view/commit/251132086a018863a7c49c55eef879024e9098e7) replaced "Count" with "Times used" for Most active agents and "Times asked" for Top asks. Top goals kept "Count".
+- December 18: Moved the Activity date below the heading and changed it to "Last updated on December 17, 2026" to identify the prototype data snapshot.
 
 | Desktop before | Desktop after · Captured before publication |
 | --- | --- |
