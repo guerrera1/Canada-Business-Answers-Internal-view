@@ -1,6 +1,6 @@
 # Canada Business Answers design changelog
 
-This log covers 43 implementation commits on `main` from `6a7a961` through `7ba6b88`. It groups related revisions under 41 UI entries and 4 technical entries. Dates reflect the original changes. Publication dates are noted separately when known. Use `git show <hash>` to inspect a revision.
+This log covers 42 UI entries and 4 technical entries, including changes in review. Dates reflect the original changes. Publication dates are noted separately when known. Use `git show <hash>` to inspect a revision.
 
 **About the screenshots.** Screenshots through UI-038 are recreations rendered in Chrome on December 17, 2026, not screenshots saved at commit time. Dates inside the prototype can reflect the capture day. UI-039 through UI-041 use supplied screenshots. Select an image for a closer look.
 
@@ -209,3 +209,25 @@ The screenshots show the initial design, before these revisions:
 | Mobile before | Mobile after · Captured before publication |
 | --- | --- |
 | ![Mobile Dashboard with the admin unlock panel above a single column of agent cards](docs/design-history/ui-041-before-mobile.png) | ![Mobile Dashboard with compact agent cards followed by Most active agents, Top asks and Top goals in one column](docs/design-history/ui-041-after-mobile.png) |
+
+## December 18, 2026
+
+| ID | Area | Change | Status |
+| --- | --- | --- | --- |
+| UI-042 | Dashboard · Requests by region | Keep map outlines even on shared borders and coastlines. Match the map and legend to the GCDS palette and use GCDS text for the ranking caption. | In review |
+
+### UI-042 · Canada map outlines and colours
+
+Neighbouring regions used to cover part of the outline. The map now draws a white edge and a 3 px dark outline above the regions without changing the geography or keyboard order. Keyboard focus uses a 4 px blue outline. The selected region keeps its grey fill and underlined label.
+
+The map and legend share the [GCDS colour palette](https://design-system.canada.ca/en/foundations/colour/): grey 100 for zero requests or missing sentiment, then blue 200, 350, 550 and 750. The regional ranking uses `gcds-text` in the table's caption slot for both measures.
+
+Both comparisons show Alberta selected and the pointer over Ontario. Compare Alberta's eastern border with Saskatchewan and Ontario's border with Quebec.
+
+| Desktop before · `b405607` | Desktop after · In review |
+| --- | --- |
+| ![Alberta and Ontario with thin outlines on their eastern borders](docs/design-history/ui-042-desktop-before.png) | ![Even outlines around Alberta and Ontario with a white edge against the dark blue fill](docs/design-history/ui-042-desktop-after.png) |
+
+| Mobile before · `b405607` | Mobile after · In review |
+| --- | --- |
+| ![At phone width the eastern outlines almost disappear](docs/design-history/ui-042-mobile-before.png) | ![At phone width both outlines stay visible along shared borders and the coast](docs/design-history/ui-042-mobile-after.png) |

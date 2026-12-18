@@ -54,7 +54,7 @@ export async function render(main, statCards) {
       <section>
         <gcds-heading tag="h2" margin-top="0" margin-bottom="100">Regional ranking</gcds-heading>
         <gcds-table>
-          <span slot="caption"></span>
+          <gcds-text slot="caption" margin-bottom="0"></gcds-text>
           <template slot="cell:name">
             <button type="button" data-bind="name" data-bind-data-region="code" data-bind-aria-pressed="pressed"></button>
           </template>
@@ -68,6 +68,29 @@ export async function render(main, statCards) {
   const instruction = detail.textContent;
   let metric = 'count';
   let selected = null;
+  const outlines = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  outlines.setAttribute('aria-hidden', 'true');
+  outlines.setAttribute('class', 'map-outlines');
+
+  // Paint all halos before all borders so adjacent regions share a full-width edge.
+  function updateOutlines() {
+    const active = map.querySelectorAll('g[aria-pressed="true"], g[role="button"]:is(:hover, :focus-visible)');
+    const halos = [];
+    const borders = [];
+    for (const group of active) {
+      const border = document.createElementNS(outlines.namespaceURI, 'use');
+      border.setAttribute('href', `#shape-${group.id}`);
+      halos.push(border.cloneNode());
+      if (group.matches(':focus-visible')) {
+        border.setAttribute('class', 'focus');
+        borders.push(border);
+      } else {
+        border.setAttribute('class', 'border');
+        borders.unshift(border);
+      }
+    }
+    outlines.replaceChildren(...halos, ...borders);
+  }
 
   // The slotted region button sits outside the GCDS table's shadow rows.
   const highlight = new CSSStyleSheet();
@@ -95,6 +118,7 @@ export async function render(main, statCards) {
     main.querySelectorAll('[data-region]').forEach(item => {
       item.setAttribute('aria-pressed', String(item.dataset.region === selected?.code));
     });
+    updateOutlines();
     highlightRow();
     describe(selected);
   }
@@ -120,9 +144,15 @@ export async function render(main, statCards) {
     item.setAttribute('aria-pressed', String(region === selected));
     item.addEventListener('click', () => select(region));
     item.addEventListener('pointerenter', event => {
+      updateOutlines();
       if (event.pointerType === 'mouse') describe(region);
     });
-    item.addEventListener('pointerleave', () => describe(selected));
+    item.addEventListener('pointerleave', () => {
+      updateOutlines();
+      describe(selected);
+    });
+    item.addEventListener('focus', updateOutlines);
+    item.addEventListener('blur', updateOutlines);
   }
 
   function updateMap() {
@@ -188,7 +218,8 @@ export async function render(main, statCards) {
       const path = svg.querySelector(`#${code}`);
       const group = document.createElementNS(svg.namespaceURI, 'g');
       path.replaceWith(group);
-      path.removeAttribute('id');
+      path.id = `shape-${code}`;
+      path.setAttribute('vector-effect', 'non-scaling-stroke');
       group.id = code;
       group.setAttribute('role', 'button');
       group.setAttribute('tabindex', '0');
@@ -203,8 +234,10 @@ export async function render(main, statCards) {
         }
       });
     }
+    svg.append(outlines);
     map.replaceChildren(svg);
     updateMap();
+    updateOutlines();
   } catch (error) {
     map.textContent = 'The map could not load. Select a region in the ranking instead.';
     console.error(error);
