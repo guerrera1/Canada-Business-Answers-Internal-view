@@ -116,11 +116,9 @@
     .business-options .intake-custom { align-self: end; margin: 0 0 var(--gcds-spacing-150) 62px; min-width: 0; }
     .intake-actions { margin-top: var(--gcds-spacing-300); justify-content: flex-end; }
     .intake:has(.roadmap-review) { scroll-padding-block: var(--gcds-spacing-100); }
-    .roadmap-review { margin: 0; font-size: 1rem; }
-    .roadmap-review > div + div { margin-top: var(--gcds-spacing-100); }
-    .roadmap-review dt { font-weight: 700; }
-    .roadmap-review dd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gcds-spacing-75) var(--gcds-spacing-150); margin: 0; }
-    .roadmap-review dd > span { flex: 1 1 8rem; overflow-wrap: anywhere; }
+    .roadmap-review, .roadmap-review dd, .roadmap-review gcds-text { margin: 0; }
+    .roadmap-review > div + div { margin-top: var(--gcds-spacing-150); }
+    .roadmap-review dd { overflow-wrap: anywhere; }
     @container (max-width: 540px) {
       .intake-head { flex-wrap: wrap; }
       .intake-title { flex-basis: 100%; }
@@ -369,6 +367,7 @@
     }
     const bubble = text => `<gcds-text margin-bottom="0" character-limit="false" class="bubble chat-message">${escapeText(text)}</gcds-text>`;
     const thinking = '<gcds-text margin-bottom="0" text-role="secondary" class="chat-status" role="status">Thinking<span class="thinking-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></gcds-text>';
+    const exampleReplyDelay = 1200;
     function respondAfterDelay(apply) {
       const requestId = ++state.requestId;
       const page = state.page;
@@ -382,7 +381,7 @@
         apply();
         render();
         scrollChatToEnd();
-      }, 1200);
+      }, exampleReplyDelay);
     }
     function cancelPendingReply() {
       if (!state.pendingReply) return;
@@ -465,6 +464,7 @@
       { key: 'stage', label: 'Stage', question: 'What stage is your business in?', choices: ['Planning', 'Starting up', 'Operating', 'Expanding'] }
     ];
     const roadmapReviewStep = roadmapSteps.length;
+    let roadmapBuildTimer = null;
     function startRoadmap() {
       cancelPendingReply();
       resetConversation();
@@ -478,22 +478,20 @@
     function focusRoadmapStep() {
       const title = app.querySelector('.intake-title');
       if (isRoadmapReview(state.intake)) {
-        const heading = title.querySelector('gcds-heading');
-        heading.componentOnReady().then(() => {
-          if (!heading.isConnected) return;
-          const reviewHeading = heading.shadowRoot?.querySelector('h2');
-          if (!reviewHeading) {
-            title.focus({ preventScroll: true });
-            return;
-          }
-          reviewHeading.tabIndex = -1;
-          reviewHeading.ariaDescribedByElements = [title.querySelector('#intake-status')];
-          reviewHeading.focus();
-        });
+        focusGcdsHeading(title.querySelector('gcds-heading'), title.querySelector('#intake-status'));
       } else {
         title.focus({ preventScroll: true });
       }
       scrollChatToEnd();
+    }
+    function focusGcdsHeading(heading, description) {
+      heading.componentOnReady().then(() => {
+        if (!heading.isConnected) return;
+        const target = heading.shadowRoot?.querySelector(heading.tag) || heading;
+        target.tabIndex = -1;
+        if (description) target.ariaDescribedByElements = [description];
+        target.focus();
+      });
     }
     function roadmapAnswer(q, key = roadmapSteps[q.step].key) {
       return key === 'business' && q.business === 'Other' ? q.other.trim() : q[key].trim();
@@ -502,9 +500,8 @@
     const isRoadmapReview = q => q.step === roadmapReviewStep;
     function roadmapReview(q) {
       return `<dl class="roadmap-review">${roadmapSteps.map(({ key, label }) =>
-        `<div><dt>${label}</dt><dd><span>${escapeText(roadmapAnswer(q, key))}</span>
-          <gcds-button type="button" button-role="secondary" size="small" data-intake="edit-answer" data-answer="${key}">Edit ${label.toLowerCase()}</gcds-button>
-        </dd></div>`
+        `<div><dt><gcds-text size="small" margin-bottom="0"><strong>${label}</strong></gcds-text></dt>
+          <dd><gcds-text size="small" margin-bottom="0" character-limit="false">${escapeText(roadmapAnswer(q, key))}</gcds-text></dd></div>`
       ).join('')}</dl>`;
     }
     function roadmapFields(q) {
@@ -526,27 +523,6 @@
       app.querySelector('.intake').outerHTML = intakeComposer();
       focusRoadmapStep();
     }
-    function editRoadmapAnswer(key) {
-      const q = state.intake;
-      q.beforeEdit = { ...q };
-      q.step = roadmapSteps.findIndex(step => step.key === key);
-      refreshRoadmapStep();
-    }
-    function finishRoadmapEdit(save) {
-      const { beforeEdit, step } = state.intake;
-      if (save && !roadmapAnswer(state.intake)) return;
-      if (save) {
-        state.intake.step = beforeEdit.step;
-        delete state.intake.beforeEdit;
-      } else {
-        state.intake = beforeEdit;
-      }
-      app.querySelector('.intake').outerHTML = intakeComposer();
-      const edit = app.querySelector(`[data-answer="${roadmapSteps[step].key}"]`);
-      edit.componentOnReady().then(() => {
-        if (edit.isConnected) edit.focus();
-      });
-    }
     function moveRoadmap(direction) {
       const q = state.intake;
       const next = q.step + direction;
@@ -555,7 +531,32 @@
       refreshRoadmapStep();
     }
     function buildRoadmap(q) {
-      if (!isRoadmapReview(q) || !canBuildRoadmap(q)) return;
+      if (roadmapBuildTimer || !isRoadmapReview(q) || !canBuildRoadmap(q)) return;
+      const message = app.querySelector('#roadmap-build-message');
+      const label = message.firstElementChild;
+      const stillBuilding = () => state.page === 'live-chat' && state.intake === q;
+      const phaseDelay = exampleReplyDelay / 2;
+      roadmapBuildTimer = setTimeout(() => {
+        roadmapBuildTimer = null;
+        if (!stillBuilding()) return;
+        label.textContent = 'Building your roadmap';
+        roadmapBuildTimer = setTimeout(() => {
+          roadmapBuildTimer = null;
+          if (stillBuilding()) completeRoadmap(q);
+        }, phaseDelay);
+      }, phaseDelay);
+      app.querySelector('.fixed-compose').hidden = true;
+      app.focus({ preventScroll: true });
+      label.textContent = 'Thinking';
+      message.hidden = false;
+      app.querySelector('#roadmap-build-announcement').textContent = 'Building your roadmap…';
+      scrollChatToEnd();
+    }
+    function cancelRoadmapBuild() {
+      clearTimeout(roadmapBuildTimer);
+      roadmapBuildTimer = null;
+    }
+    function completeRoadmap(q) {
       const business = roadmapAnswer(q, 'business');
       const city = q.city.trim();
       const first = {
@@ -573,16 +574,17 @@
         }))
       };
       if (state.signed) savedRoadmaps.push(roadmap);
-      openRoadmap(roadmap);
+      openRoadmap(roadmap, true);
     }
-    function openRoadmap(roadmap) {
+    function openRoadmap(roadmap, focusResult = false) {
       resetConversation();
       state.roadmap = roadmap;
       state.page = 'overview';
       state.activeSidebar = state.signed ? 'nav:roadmaps' : 'nav:home';
       render();
       scrollPageTo(0);
-      app.focus({ preventScroll: true });
+      if (focusResult) focusGcdsHeading(app.querySelector('.page gcds-heading[tag="h1"]'));
+      else app.focus({ preventScroll: true });
     }
     function intakeStatus(q) {
       if (q.step !== undefined) return `Step ${q.step + 1} of ${roadmapReviewStep + 1}`;
@@ -612,10 +614,10 @@
           `}
           <div class="intake-actions">
             <button type="button" class="link" data-intake="skip">Ask something else</button>
-            ${q.beforeEdit ? '<gcds-button type="button" button-role="secondary" data-intake="cancel-edit">Cancel edit</gcds-button>' : q.step ? '<gcds-button type="button" button-role="secondary" data-intake="back">Back</gcds-button>' : ''}
+            ${q.step ? '<gcds-button type="button" button-role="secondary" data-intake="back">Back</gcds-button>' : ''}
             ${review
               ? `<gcds-button type="button" data-intake="build" ${canBuildRoadmap(q) ? '' : 'disabled'}>Build roadmap</gcds-button>`
-              : `<gcds-button type="submit" ${(step ? roadmapAnswer(q) : canSendIntake(q)) ? '' : 'disabled'}>${q.beforeEdit ? 'Save answer' : !step ? 'Send' : q.step === roadmapReviewStep - 1 ? 'Review answers' : 'Next'}</gcds-button>`}
+              : `<gcds-button type="submit" ${(step ? roadmapAnswer(q) : canSendIntake(q)) ? '' : 'disabled'}>${!step ? 'Send' : q.step === roadmapReviewStep - 1 ? 'Review answers' : 'Next'}</gcds-button>`}
           </div>
         </div>
       </form>`;
@@ -647,7 +649,6 @@
     }
     function submitIntake() {
       const q = state.intake;
-      if (q.beforeEdit) return finishRoadmapEdit(true);
       if (q.step !== undefined) return moveRoadmap(1);
       if (!canSendIntake(q)) return;
       const text = q.custom ? q.text.trim() : '';
@@ -720,7 +721,9 @@
         : `<div class="response"><span class="visually-hidden">Assistant: </span><gcds-text margin-bottom="0" class="chat-message">${escapeText(message.content)}</gcds-text>${feedback(`message-${index}`)}</div>`).join('');
       const error = state.error ? `<div class="chat-error" role="alert"><gcds-text margin-bottom="0">${escapeText(state.error)}</gcds-text> ${state.messages.at(-1)?.role === 'user' ? button('Retry','retry-chat') : ''}</div>` : '';
       const hiringQuestionOpen = state.page === 'hiring' && !state.busy && state.messages.length === hiringMessages.length;
-      return `<div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}${error}</div>${hiringQuestionOpen || state.intake ? adaptiveComposer() : composer(true, incorporateSuggestions())}`;
+      const roadmapProgress = state.intake?.step !== undefined ? `<gcds-text id="roadmap-build-message" margin-bottom="0" text-role="secondary" class="chat-status" aria-hidden="true" hidden><span></span><span class="thinking-dots"><span>…</span></span></gcds-text>
+        <span id="roadmap-build-announcement" class="visually-hidden" role="status"></span>` : '';
+      return `<div class="chat" ${roadmapProgress ? '' : 'aria-live="polite"'}>${messages}${state.busy ? thinking : ''}${error}${roadmapProgress}</div>${hiringQuestionOpen || state.intake ? adaptiveComposer() : composer(true, incorporateSuggestions())}`;
     }
     function roadmaps() {
       const created = savedRoadmaps.map((roadmap, i) => {
@@ -850,6 +853,7 @@
       render.releaseHeight = setTimeout(() => { app.style.minHeight = ''; }, 1000);
     }
     function resetConversation() {
+      cancelRoadmapBuild();
       state.roadmap = null;
       state.requestId++;
       if (state.controller) state.controller.abort();
@@ -1035,7 +1039,7 @@
         return;
       }
       if ((fromMainNav && action === 'home') || (state.sampleConversation && (fromMainNav || target.closest('.conversations')) && action !== 'hiring') || (state.page === 'funding-chat' && (fromMainNav || target.closest('.conversations') || (target.closest('.funding-results') && ['overview', 'sign-in'].includes(action))))) resetConversation();
-      if (state.intake?.step !== undefined && (fromMainNav || target.closest('.conversations'))) resetConversation();
+      if (roadmapBuildTimer || (state.intake?.step !== undefined && (fromMainNav || target.closest('.conversations')))) resetConversation();
       if (fromMainNav) state.activeSidebar = `nav:${action}`;
       else if (target.closest('.conversations')) state.activeSidebar = `conversation:${action}`;
       else if (action === 'applications' && state.signed) state.activeSidebar = 'nav:applications';
@@ -1094,8 +1098,6 @@
       const kind = control.dataset.intake;
       if (kind === 'skip') skipIntake();
       else if (kind === 'back') moveRoadmap(-1);
-      else if (kind === 'edit-answer') editRoadmapAnswer(control.dataset.answer);
-      else if (kind === 'cancel-edit') finishRoadmapEdit(false);
       else if (kind === 'build') buildRoadmap(q);
       else if (kind === 'collapse') {
         const form = control.closest('.intake');
@@ -1138,8 +1140,7 @@
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || !state.intake || !event.target.closest?.('form[data-form="intake"]')) return;
       event.preventDefault();
-      if (state.intake.beforeEdit) finishRoadmapEdit(false);
-      else skipIntake();
+      skipIntake();
     });
     document.addEventListener('gcdsInput', event => {
       if (event.target.matches('.business-options gcds-input') && state.intake) {
@@ -1192,6 +1193,11 @@
     });
     document.querySelector('#cancel-settings').addEventListener('click', () => settingsDialog.close());
     document.querySelector('#toggle-nav').addEventListener('click', () => { state.navOpen = !state.navOpen; renderNav(); });
+    window.addEventListener('pagehide', () => {
+      if (!roadmapBuildTimer) return;
+      cancelRoadmapBuild();
+      render();
+    });
     render();
     let gcdsReady = false;
     const checkGcds = () => { document.querySelector('#gcds-error').hidden = gcdsReady && !!document.querySelector('#gcds-styles').sheet; };
