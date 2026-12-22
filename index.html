@@ -535,7 +535,6 @@
       const message = app.querySelector('#roadmap-build-message');
       const label = message.firstElementChild;
       const stillBuilding = () => state.page === 'live-chat' && state.intake === q;
-      const phaseDelay = exampleReplyDelay / 2;
       roadmapBuildTimer = setTimeout(() => {
         roadmapBuildTimer = null;
         if (!stillBuilding()) return;
@@ -543,8 +542,8 @@
         roadmapBuildTimer = setTimeout(() => {
           roadmapBuildTimer = null;
           if (stillBuilding()) completeRoadmap(q);
-        }, phaseDelay);
-      }, phaseDelay);
+        }, 3000);
+      }, 2000);
       app.querySelector('.fixed-compose').hidden = true;
       app.focus({ preventScroll: true });
       label.textContent = 'Thinking';
