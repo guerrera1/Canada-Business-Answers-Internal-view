@@ -615,7 +615,7 @@
             ${q.beforeEdit ? '<gcds-button type="button" button-role="secondary" data-intake="cancel-edit">Cancel edit</gcds-button>' : q.step ? '<gcds-button type="button" button-role="secondary" data-intake="back">Back</gcds-button>' : ''}
             ${review
               ? `<gcds-button type="button" data-intake="build" ${canBuildRoadmap(q) ? '' : 'disabled'}>Build roadmap</gcds-button>`
-              : `<gcds-button type="submit" ${(step ? roadmapAnswer(q) : canSendIntake(q)) ? '' : 'disabled'}>${q.beforeEdit ? 'Save answer' : step ? 'Next' : 'Send'}</gcds-button>`}
+              : `<gcds-button type="submit" ${(step ? roadmapAnswer(q) : canSendIntake(q)) ? '' : 'disabled'}>${q.beforeEdit ? 'Save answer' : !step ? 'Send' : q.step === roadmapReviewStep - 1 ? 'Review answers' : 'Next'}</gcds-button>`}
           </div>
         </div>
       </form>`;
