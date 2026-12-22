@@ -544,7 +544,10 @@
           if (stillBuilding()) completeRoadmap(q);
         }, 3000);
       }, 2000);
-      app.querySelector('.fixed-compose').hidden = true;
+      const defaultComposer = app.querySelector('.default-composer');
+      defaultComposer.querySelectorAll('gcds-input, gcds-button').forEach(control => { control.disabled = true; });
+      defaultComposer.hidden = false;
+      app.querySelector('.intake').remove();
       app.focus({ preventScroll: true });
       label.textContent = 'Thinking';
       message.hidden = false;
@@ -922,7 +925,7 @@
       }
     }
     function ask(question) {
-      if (state.busy || !question.trim()) return;
+      if (state.busy || roadmapBuildTimer || !question.trim()) return;
       if (question.trim().toLowerCase() === 'build a roadmap' || question === roadmapQuestion) return startRoadmap();
       const startingFunding = state.page === 'funding' || state.page === 'funding-step';
       if (startingFunding) {
