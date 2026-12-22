@@ -116,9 +116,8 @@
     .business-options .intake-custom { align-self: end; margin: 0 0 var(--gcds-spacing-150) 62px; min-width: 0; }
     .intake-actions { margin-top: var(--gcds-spacing-300); justify-content: flex-end; }
     .intake:has(.roadmap-review) { scroll-padding-block: var(--gcds-spacing-100); }
-    .roadmap-review { margin-top: var(--gcds-spacing-300); padding-top: var(--gcds-spacing-200); border-top: 1px solid var(--gcds-border-default); }
-    .roadmap-review dl { margin: 0; font-size: 1rem; }
-    .roadmap-review dl > div + div { margin-top: var(--gcds-spacing-100); }
+    .roadmap-review { margin: 0; font-size: 1rem; }
+    .roadmap-review > div + div { margin-top: var(--gcds-spacing-100); }
     .roadmap-review dt { font-weight: 700; }
     .roadmap-review dd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gcds-spacing-75) var(--gcds-spacing-150); margin: 0; }
     .roadmap-review dd > span { flex: 1 1 8rem; overflow-wrap: anywhere; }
@@ -465,6 +464,7 @@
       { key: 'city', label: 'Location', question: 'Where will your business be located?' },
       { key: 'stage', label: 'Stage', question: 'What stage is your business in?', choices: ['Planning', 'Starting up', 'Operating', 'Expanding'] }
     ];
+    const roadmapReviewStep = roadmapSteps.length;
     function startRoadmap() {
       cancelPendingReply();
       resetConversation();
@@ -476,24 +476,36 @@
       focusRoadmapStep();
     }
     function focusRoadmapStep() {
-      app.querySelector('.intake-title').focus({ preventScroll: true });
+      const title = app.querySelector('.intake-title');
+      if (isRoadmapReview(state.intake)) {
+        const heading = title.querySelector('gcds-heading');
+        heading.componentOnReady().then(() => {
+          if (!heading.isConnected) return;
+          const reviewHeading = heading.shadowRoot?.querySelector('h2');
+          if (!reviewHeading) {
+            title.focus({ preventScroll: true });
+            return;
+          }
+          reviewHeading.tabIndex = -1;
+          reviewHeading.ariaDescribedByElements = [title.querySelector('#intake-status')];
+          reviewHeading.focus();
+        });
+      } else {
+        title.focus({ preventScroll: true });
+      }
       scrollChatToEnd();
     }
     function roadmapAnswer(q, key = roadmapSteps[q.step].key) {
       return key === 'business' && q.business === 'Other' ? q.other.trim() : q[key].trim();
     }
     const canBuildRoadmap = q => roadmapSteps.every(({ key }) => roadmapAnswer(q, key));
-    const showRoadmapReview = q => !q.beforeEdit && q.step === roadmapSteps.length - 1;
+    const isRoadmapReview = q => q.step === roadmapReviewStep;
     function roadmapReview(q) {
-      return `<section class="roadmap-review" aria-labelledby="roadmap-review-heading">
-        <gcds-heading tag="h3" id="roadmap-review-heading" margin-top="0" margin-bottom="100">Check your answers</gcds-heading>
-        <dl>${roadmapSteps.map(({ key, label }) => {
-          const answer = roadmapAnswer(q, key);
-          return `<div><dt>${label}</dt><dd><span data-roadmap-answer="${key}">${answer ? escapeText(answer) : 'Not answered'}</span>
-            <gcds-button type="button" button-role="secondary" size="small" data-intake="edit-answer" data-answer="${key}" ${answer ? '' : 'hidden'}>Edit ${label.toLowerCase()}</gcds-button>
-          </dd></div>`;
-        }).join('')}</dl>
-      </section>`;
+      return `<dl class="roadmap-review">${roadmapSteps.map(({ key, label }) =>
+        `<div><dt>${label}</dt><dd><span>${escapeText(roadmapAnswer(q, key))}</span>
+          <gcds-button type="button" button-role="secondary" size="small" data-intake="edit-answer" data-answer="${key}">Edit ${label.toLowerCase()}</gcds-button>
+        </dd></div>`
+      ).join('')}</dl>`;
     }
     function roadmapFields(q) {
       const { key, question, choices } = roadmapSteps[q.step];
@@ -538,12 +550,12 @@
     function moveRoadmap(direction) {
       const q = state.intake;
       const next = q.step + direction;
-      if (next < 0 || next >= roadmapSteps.length || (direction > 0 && !roadmapAnswer(q))) return;
+      if (next < 0 || next > roadmapReviewStep || (direction > 0 && !roadmapAnswer(q))) return;
       q.step = next;
       refreshRoadmapStep();
     }
     function buildRoadmap(q) {
-      if (!showRoadmapReview(q) || !canBuildRoadmap(q)) return;
+      if (!isRoadmapReview(q) || !canBuildRoadmap(q)) return;
       const business = roadmapAnswer(q, 'business');
       const city = q.city.trim();
       const first = {
@@ -573,7 +585,7 @@
       app.focus({ preventScroll: true });
     }
     function intakeStatus(q) {
-      if (q.step !== undefined) return `Step ${q.step + 1} of ${roadmapSteps.length}`;
+      if (q.step !== undefined) return `Step ${q.step + 1} of ${roadmapReviewStep + 1}`;
       if (!q.collapsed) return intakeSub;
       return `Selected ${q.selected.length + Number(q.custom)} of ${intakeOptions.length + 1}`;
     }
@@ -584,21 +596,20 @@
     function intakeComposer() {
       const q = state.intake;
       const step = roadmapSteps[q.step];
-      const review = showRoadmapReview(q);
+      const review = isRoadmapReview(q);
       return `<form class="intake" data-form="intake" aria-labelledby="intake-question">
         <div class="intake-head">
-          <div class="intake-title" tabindex="-1" ${step ? 'role="group" aria-labelledby="intake-question" aria-describedby="intake-status"' : ''}><gcds-heading tag="h2" id="intake-question" margin-top="0" margin-bottom="0">${step?.question || intakeQuestion}</gcds-heading><gcds-text id="intake-status" text-role="secondary" margin-bottom="0" role="status">${intakeStatus(q)}</gcds-text></div>
+          <div class="intake-title" tabindex="-1" ${step || review ? 'role="group" aria-labelledby="intake-question" aria-describedby="intake-status"' : ''}><gcds-heading tag="h2" id="intake-question" margin-top="0" margin-bottom="0">${review ? 'Check your answers' : step?.question || intakeQuestion}</gcds-heading><gcds-text id="intake-status" text-role="secondary" margin-bottom="0" role="status">${intakeStatus(q)}</gcds-text></div>
           <button type="button" class="link" data-intake="skip">Ask something else</button>
           <gcds-button type="button" button-role="secondary" size="small" data-intake="collapse">${q.collapsed ? 'Expand' : 'Minimize'}</gcds-button>
         </div>
         <div class="intake-options" ${q.collapsed ? 'hidden' : ''}>
-          ${step ? roadmapFields(q) : `<gcds-checkboxes name="topics" legend="${intakeQuestion} ${intakeSub}" hide-legend options='${escapeText(JSON.stringify(topicOptions(q)))}'></gcds-checkboxes>
+          ${review ? roadmapReview(q) : step ? roadmapFields(q) : `<gcds-checkboxes name="topics" legend="${intakeQuestion} ${intakeSub}" hide-legend options='${escapeText(JSON.stringify(topicOptions(q)))}'></gcds-checkboxes>
           <div class="intake-custom">
             <gcds-checkboxes name="custom" legend="Custom answer" hide-legend hide-label options='[{"id":"include-answer","label":"Include my own answer","value":"custom","checked":${q.custom}}]'></gcds-checkboxes>
             <div class="composer-field"><gcds-input input-id="intake-text" name="intake-text" label="Your own answer" hide-label maxlength="4000" value="${escapeText(q.text)}"></gcds-input><span class="composer-placeholder" aria-hidden="true" ${q.text ? 'hidden' : ''}>Or type in your own answer</span></div>
           </div>
           `}
-          ${review ? roadmapReview(q) : ''}
           <div class="intake-actions">
             <button type="button" class="link" data-intake="skip">Ask something else</button>
             ${q.beforeEdit ? '<gcds-button type="button" button-role="secondary" data-intake="cancel-edit">Cancel edit</gcds-button>' : q.step ? '<gcds-button type="button" button-role="secondary" data-intake="back">Back</gcds-button>' : ''}
@@ -623,14 +634,7 @@
       if (!form || !state.intake) return;
       const q = state.intake;
       if (q.step !== undefined) {
-        if (showRoadmapReview(q)) {
-          const stage = roadmapAnswer(q, 'stage');
-          form.querySelector('[data-roadmap-answer="stage"]').textContent = stage || 'Not answered';
-          form.querySelector('[data-answer="stage"]').hidden = !stage;
-          form.querySelector('[data-intake="build"]').disabled = !canBuildRoadmap(q);
-        } else {
-          form.querySelector('gcds-button[type="submit"]').disabled = !roadmapAnswer(q);
-        }
+        if (!isRoadmapReview(q)) form.querySelector('gcds-button[type="submit"]').disabled = !roadmapAnswer(q);
         return;
       }
       form.querySelector('.composer-placeholder').hidden = !!q.text;

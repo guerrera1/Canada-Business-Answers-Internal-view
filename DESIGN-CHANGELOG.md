@@ -236,4 +236,4 @@ Both comparisons show Alberta selected and the pointer over Ontario. Compare Alb
 
 ## December 22, 2026
 
-**UI-043 · Roadmap answers.** The final roadmap question shows all four answers in the composer. Users can edit any answer, return to the same summary and choose when to build the roadmap.
+**UI-043 · Roadmap answers.** After four questions, the composer opens a fifth step to review the answers. Users can edit any answer, return to the review and choose when to build the roadmap.
