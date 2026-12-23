@@ -1,4 +1,24 @@
 /* Shared header and top navigation for Canada Business Answers and the Dashboard. */
+.prototype-banner {
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex: none;
+  width: 100%;
+  background: var(--gcds-alert-warning-background, #fcefcf);
+  color: var(--gcds-alert-warning-text, #333);
+  border-bottom: 1px solid var(--gcds-color-yellow-400, #f5be3d);
+  padding: 0.4375rem 1.5rem;
+  text-align: center;
+  font-family: "Noto Sans", Arial, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.prototype-banner p {
+  margin: 0;
+  overflow-wrap: break-word;
+}
 gcds-header { display: block; flex: none; --gcds-header-margin: 0; }
 /* Full-width top nav (GCDS constrains it to a centred container by default) */
 gcds-top-nav { --gcds-top-nav-max-width: none; --gcds-top-nav-width-constrained: calc(100% - 3rem); }

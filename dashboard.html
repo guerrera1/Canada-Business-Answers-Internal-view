@@ -6,7 +6,7 @@
   <title>Dashboard – Canada Business Answers Hub</title>
   <link id="gcds-styles" rel="stylesheet" href="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.css">
   <script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.esm.js"></script>
-  <link rel="stylesheet" href="assets/site-nav.css?v=4">
+  <link rel="stylesheet" href="assets/site-nav.css?v=5">
   <link rel="stylesheet" href="assets/regions.css?v=4">
   <link rel="stylesheet" href="assets/industry.css">
   <style>
@@ -22,7 +22,7 @@
     }
     .sidebar.collapsed { --sidebar-width: 77px; }
     .sidebar-top {
-      position: sticky; top: 0; max-height: 100vh; overflow-y: auto; overflow-x: hidden;
+      position: sticky; top: var(--prototype-banner-height, 0px); max-height: calc(100vh - var(--prototype-banner-height, 0px)); overflow-y: auto; overflow-x: hidden;
       padding: var(--gcds-spacing-200);
     }
     .sidebar-head { margin-bottom: var(--gcds-spacing-100); }
@@ -84,6 +84,9 @@
   </style>
 </head>
 <body>
+  <div class="prototype-banner" role="note" aria-label="Prototype notice">
+    <p>DRAFT MOCK UP: This is <strong>not</strong> a working chatbot. It is intended to be used as reference for UX/UI design concepts, interactions, and behaviours.</p>
+  </div>
   <gcds-header lang-href="#" skip-to-href="#main">
     <div slot="menu" class="menu-row">
       <gcds-top-nav label="Main menu">
@@ -135,7 +138,7 @@
     </main>
   </div>
 
-  <script src="assets/site-nav.js?v=3"></script>
+  <script src="assets/site-nav.js?v=4"></script>
   <script>
     // Icons (GCDS has no icon for these, so small inline SVGs are used)
     const svg = paths => `<svg class="nav-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;

@@ -6,7 +6,7 @@
   <title>Canada Business Answers</title>
   <link id="gcds-styles" rel="stylesheet" href="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.css">
   <script type="module" src="https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds/gcds.esm.js"></script>
-  <link rel="stylesheet" href="assets/site-nav.css?v=4">
+  <link rel="stylesheet" href="assets/site-nav.css?v=5">
   <style>
     :root { color: var(--gcds-text-primary); font-family: "Noto Sans", Arial, sans-serif; font-size: 16px; scroll-padding-bottom: var(--composer-height, 0px); }
     /* Only chat content needs scroll clearance above the sticky composer. */
@@ -36,8 +36,8 @@
     .layout.nav-collapsed { --sidebar-width: 77px; }
     .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .sidebar { align-self: stretch; overflow-x: clip; flex: 0 0 var(--sidebar-width); transition: flex-basis 250ms ease; background: #f7f8f9; border-right: 1px solid #d9dbde; padding: 0 var(--gcds-spacing-200); display: flex; flex-direction: column; font-size: 16px; }
-    .sidebar-top { position: sticky; top: 0; margin-inline: calc(-1 * var(--gcds-spacing-200)); padding: var(--gcds-spacing-200) var(--gcds-spacing-200) 0; max-height: calc(100vh - 110px); overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
-    .sidebar:has(.profile[hidden]) .sidebar-top { max-height: 100vh; }
+    .sidebar-top { position: sticky; top: var(--prototype-banner-height, 0px); margin-inline: calc(-1 * var(--gcds-spacing-200)); padding: var(--gcds-spacing-200) var(--gcds-spacing-200) 0; max-height: calc(100vh - var(--prototype-banner-height, 0px) - 110px); overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
+    .sidebar:has(.profile[hidden]) .sidebar-top { max-height: calc(100vh - var(--prototype-banner-height, 0px)); }
     .sidebar > .profile { position: sticky; bottom: 0; background: #f7f8f9; padding-bottom: var(--gcds-spacing-200); }
     .settings-signout { margin-top: var(--gcds-spacing-300); padding-top: var(--gcds-spacing-300); border-top: 1px solid #ddd; }
     .nav { display: flex; flex-direction: column; margin-top: var(--gcds-spacing-250); gap: var(--gcds-spacing-25); }
@@ -217,6 +217,9 @@
   </style>
 </head>
 <body>
+  <div class="prototype-banner" role="note" aria-label="Prototype notice">
+    <p>DRAFT MOCK UP: This is <strong>not</strong> a working chatbot. It is intended to be used as reference for UX/UI design concepts, interactions, and behaviours.</p>
+  </div>
   <gcds-header lang-href="https://www.canada.ca/fr.html" skip-to-href="#app">
     <div slot="menu" class="menu-row">
       <gcds-top-nav label="Main menu" id="mobile-navigation" hidden>
@@ -1252,6 +1255,6 @@
       else window.addEventListener('load', checkGcds, { once: true });
     });
   </script>
-  <script src="assets/site-nav.js?v=3"></script>
+  <script src="assets/site-nav.js?v=4"></script>
 </body>
 </html>

@@ -32,11 +32,19 @@
   });
 
   const header = document.querySelector('gcds-header');
-  if (header) {
-    adopt(header, headerSheet);
-    // Pages size their layout below the header with --header-height.
-    new ResizeObserver(() => {
-      document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
-    }).observe(header);
+  const banner = document.querySelector('.prototype-banner');
+  if (header || banner) {
+    if (header) adopt(header, headerSheet);
+    // Pages size their layout below the header (and top banner, if present) with --header-height.
+    const updateHeaderHeight = () => {
+      const bannerHeight = banner ? banner.offsetHeight : 0;
+      const headerHeight = header ? header.offsetHeight : 0;
+      document.documentElement.style.setProperty('--prototype-banner-height', `${bannerHeight}px`);
+      document.documentElement.style.setProperty('--header-height', `${bannerHeight + headerHeight}px`);
+    };
+    const ro = new ResizeObserver(updateHeaderHeight);
+    if (header) ro.observe(header);
+    if (banner) ro.observe(banner);
+    updateHeaderHeight();
   }
 })();
