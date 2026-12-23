@@ -164,7 +164,6 @@
     .card gcds-text, .card .action-line { margin: var(--gcds-spacing-100) 0; }
     .program-details gcds-text { margin: 0; }
     .program-details ul { margin: 0 0 var(--gcds-spacing-300); padding-inline-start: var(--gcds-spacing-400); }
-    .roadmap-programs { padding-inline-start: var(--gcds-spacing-300); }
     .muted { color: #595959; font-size: 18px; }
     .actions { display: flex; gap: var(--gcds-spacing-150); align-items: center; flex-wrap: wrap; }
     .card.row { display: flex; align-items: center; justify-content: space-between; gap: var(--gcds-spacing-250); }
@@ -436,7 +435,7 @@
     const roadmapGoals = {
       'Find funding': [
         ['Estimate your funding needs', 'List project costs and subtract what you can cover yourself.', 'Set a funding target'],
-        ['Find matching programs', 'Review funding opportunities before you make a shortlist.', 'Shortlist funding programs'],
+        ['Find matching programs', 'Explore sample funding opportunities based on your business type and stage.', 'Shortlist funding programs'],
         ['Check eligibility', 'Confirm which expenses qualify and whether you need approval before spending.', 'Record deadlines and eligible costs'],
         ['Prepare your application', 'Gather quotes, financial statements and a project budget for the program you chose.', 'Submit your application and keep the confirmation']
       ],
@@ -466,6 +465,7 @@
       { key: 'stage', label: 'Stage', question: 'What stage is your business in?', choices: ['Planning', 'Starting up', 'Operating', 'Expanding'] }
     ];
     const roadmapReviewStep = roadmapSteps.length;
+    const roadmapFundingStep = 1;
     let roadmapBuildTimer = null;
     function startRoadmap() {
       cancelPendingReply();
@@ -575,7 +575,7 @@
         updated: new Date().toLocaleDateString('en-CA'),
         steps: roadmapGoals[q.goal].map(([name, description, task], i) => ({
           name, description, tasks: i === 0 ? [first, task] : [task], checked: [], expanded: i === 0,
-          ...(i === 1 ? { fundingMatches: matchRoadmapPrograms(business, q.stage) } : {})
+          ...(q.goal === 'Find funding' && i === roadmapFundingStep ? { fundingMatches: matchRoadmapPrograms(business, q.stage) } : {})
         }))
       };
       if (state.signed) savedRoadmaps.push(roadmap);
@@ -584,6 +584,7 @@
     function openRoadmap(roadmap, focusResult = false) {
       resetConversation();
       state.roadmap = roadmap;
+      state.roadmapFundingFilter = 'All';
       state.page = 'overview';
       state.activeSidebar = state.signed ? 'nav:roadmaps' : 'nav:home';
       render();
@@ -748,6 +749,10 @@
       const m = inbox.find(item => item.id === state.messageId) || inbox[0];
       return `<div class="page compact"><div class="actions">${button('Back to messages','messages','link')}</div><div class="message-header"><gcds-heading tag="h1" margin-top="300" margin-bottom="150">${m.subject}</gcds-heading><gcds-text margin-bottom="0" size="small" text-role="secondary" class="muted"><strong>From:</strong> ${m.from}<br><strong>Date:</strong> ${m.date}${m.reference ? `<br><strong>Reference:</strong> ${m.reference}` : ''}</gcds-text></div><div class="message-body">${m.body.map(p => `<gcds-text>${p}</gcds-text>`).join('')}</div>${m.action ? `<div class="action-line">${button(m.action[0], m.action[1])}</div>` : ''}</div>${composer(true)}`;
     }
+    function roadmapChecklist(step, i) {
+      const options = step.tasks.map((label, j) => ({ id: `task-${i}-${j}`, value: String(j), label, checked: step.checked.includes(String(j)) }));
+      return `<gcds-checkboxes data-step="${i}" name="tasks-${i}" legend="Step ${i+1} tasks" options='${escapeText(JSON.stringify(options))}'></gcds-checkboxes>`;
+    }
     function overview() {
       const roadmap = state.roadmap;
       const steps = roadmap?.steps || [
@@ -761,17 +766,18 @@
         const title = `Step ${i+1}: ${step.name}`;
         let heading = i === 3 ? button(title,'funding-step','link') : `<button type="button" class="link">${title}</button>`;
         let tasks = '';
-        if (roadmap) {
-          const options = step.tasks.map((label, j) => ({ id: `task-${i}-${j}`, value: String(j), label, checked: step.checked.includes(String(j)) }));
+        if (step.fundingMatches) {
+          heading = `<gcds-link id="roadmap-funding-link" href="#roadmap-funding" size="inherit" data-action="roadmap-funding">${title}</gcds-link>`;
+        } else if (roadmap) {
           heading = `<button type="button" class="link" data-action="toggle-step" aria-controls="tasks-${i}" aria-expanded="${step.expanded}" data-step="${i}">${title}</button>`;
-          tasks = `<div id="tasks-${i}" ${step.expanded ? '' : 'hidden'}><gcds-checkboxes data-step="${i}" name="tasks-${i}" legend="Step ${i+1} tasks" options='${escapeText(JSON.stringify(options))}'></gcds-checkboxes></div>`;
+          tasks = `<div id="tasks-${i}" ${step.expanded ? '' : 'hidden'}>${roadmapChecklist(step, i)}</div>`;
         } else if (i === 0) {
           tasks = `<gcds-checkboxes name="registration" legend="Registration tasks" options='[{"id":"register","value":"register","label":"Register with the Registraire des entreprises","checked":true},{"id":"permits","value":"permits","label":"Find other permits and licences for your activities in Quebec","checked":true}]'></gcds-checkboxes>`;
         }
-        return `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125">${heading}</gcds-heading><gcds-text margin-bottom="0">${step.description}</gcds-text>${step.fundingMatches ? roadmapFunding(step.fundingMatches) : ''}${tasks}<gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Last updated: ${roadmap?.updated || '2026-08-23'}</gcds-text></div>`;
+        return `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125">${heading}</gcds-heading><gcds-text margin-bottom="0">${step.description}</gcds-text>${tasks}<gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Last updated: ${roadmap?.updated || '2026-08-23'}</gcds-text></div>`;
       }).join('');
       const save = roadmap && state.signed ? button('View roadmaps','roadmaps') : button('Sign in to save roadmap','sign-in','btn');
-      return `<div class="page"><div class="actions">${button('Start over','create-roadmap','link')}<span style="flex:1"></span>${button('Print roadmap','print')} ${save}</div><gcds-heading tag="h1" margin-top="650">Your roadmap</gcds-heading><gcds-heading tag="h2">Overview</gcds-heading><gcds-text margin-bottom="0">${summary}</gcds-text>${cards}</div>${composer(true)}`;
+      return `<div class="page" id="roadmap-overview"><div class="actions">${button('Start over','create-roadmap','link')}<span style="flex:1"></span>${button('Print roadmap','print')} ${save}</div><gcds-heading tag="h1" margin-top="650">Your roadmap</gcds-heading><gcds-heading tag="h2">Overview</gcds-heading><gcds-text margin-bottom="0">${summary}</gcds-text>${cards}</div>${composer(true)}`;
     }
     const programs = [
       {name:'BDC Financing for Tech Companies', tags:['Loan','Canada-wide'], category:'Loans', match:'✓ Top match', matchClass:'match', source:'BDC', url:'https://www.bdc.ca/en/financing', description:'BDC’s Loan for Tech Companies provides flexible, non-dilutive growth financing for Canadian technology businesses.', offers:'Loans for businesses in the technology sector.', eligibility:'Canadian technology businesses.', reason:'You run an operating technology services business.', deadline:'January 20th, 2027',
@@ -792,22 +798,36 @@
     function programSource(p) {
       return `<gcds-text margin-bottom="0"><gcds-link href="${p.url}">View program website</gcds-link></gcds-text><gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Example date: 2026-08-23 | Program provider: ${p.source}</gcds-text>`;
     }
-    function roadmapProgramList(items) {
-      return `<ul class="roadmap-programs">${items.map(p => `<li><gcds-details details-title="${escapeText(p.name)}">
-        <gcds-text margin-bottom="0">${escapeText(p.description)}</gcds-text>${programDetails(p)}${programSource(p)}
-      </gcds-details></li>`).join('')}</ul>`;
+    function fundingResults(catalog, filter, showDemoMatch = true) {
+      const shown = catalog.filter(p => filter === 'All' || p.category === filter || p.tags.includes(filter));
+      const filters = ['All','Canada-wide','Loans','Grants','Ontario'].map(f => `<button type="button" class="pill ${filter === f ? 'active' : ''}" aria-pressed="${filter === f}" data-filter="${f}">${f}</button>`).join('');
+      const cards = shown.map(p => {
+        const title = showDemoMatch ? `<gcds-link href="${p.url}">${escapeText(p.name)}</gcds-link>` : escapeText(p.name);
+        const match = showDemoMatch ? `<span class="tag ${p.matchClass}">${p.match}</span>` : '';
+        return `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125">${title}</gcds-heading><div class="actions">${match}${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          <gcds-text margin-bottom="0" style="margin:32px 0 24px">${escapeText(p.description)}</gcds-text><gcds-details details-title="More details">${programDetails(p, showDemoMatch)}</gcds-details>${programSource(p)}</div>`;
+      }).join('');
+      return `<div class="filters"><strong>Showing ${shown.length} of ${catalog.length} sample programs</strong></div><div class="chips">${filters}</div>${cards || '<gcds-text margin-bottom="0">No sample programs match this filter.</gcds-text>'}`;
     }
-    function roadmapFunding(matches) {
-      const exampleCount = 2 - matches.length;
-      const examples = exampleCount > 0 ? programs.filter(p => !matches.includes(p)).slice(0, exampleCount) : [];
-      return `${matches.length
-        ? `<gcds-heading tag="h4" margin-bottom="0">Possible funding matches</gcds-heading><gcds-text margin-bottom="0">These sample programs may fit your business. Check the program requirements before applying.</gcds-text>${roadmapProgramList(matches)}`
-        : '<gcds-text margin-bottom="0">No sample funding opportunities match this business type and stage.</gcds-text>'}
-        ${examples.length ? `<gcds-heading tag="h4" margin-bottom="0">Demo examples</gcds-heading><gcds-text margin-bottom="0">These programs are examples, not profile matches. They do not indicate eligibility.</gcds-text>${roadmapProgramList(examples)}` : ''}`;
+    function roadmapFunding() {
+      const roadmap = state.roadmap;
+      const step = roadmap.steps[roadmapFundingStep];
+      return `<div class="page" id="roadmap-funding">
+        <gcds-link href="#roadmap-overview" data-action="back-to-roadmap">Back to roadmap</gcds-link>
+        <gcds-heading tag="h1">Funding opportunities</gcds-heading>
+        <gcds-text margin-bottom="0"><strong class="roadmap-title">${escapeText(roadmap.title)}</strong><br>Step ${roadmapFundingStep + 1} of ${roadmap.steps.length}: ${escapeText(step.name)}</gcds-text>
+        ${step.fundingMatches.length
+          ? `<gcds-heading tag="h2">Matching programs</gcds-heading><gcds-text margin-bottom="0">These sample programs may fit your business. Check the program requirements before applying.</gcds-text>${fundingResults(step.fundingMatches, state.roadmapFundingFilter, false)}`
+          : '<gcds-text margin-bottom="0">No sample funding opportunities match this business type and stage.</gcds-text><gcds-text margin-bottom="0"><gcds-link href="#funding" data-action="browse-roadmap-funding">Browse all funding opportunities</gcds-link></gcds-text>'}
+        <div class="card">${roadmapChecklist(step, roadmapFundingStep)}</div>
+      </div>`;
     }
     function fundingContent(step = false) {
-      const shown = programs.filter(p => state.filter === 'All' || p.category === state.filter || p.tags.includes(state.filter));
-      return `${step ? `<div class="actions">${button('Back to overview','overview','link')}<span style="flex:1"></span>${button('Print roadmap','print')} ${button('Sign in to save roadmap','sign-in','btn')}</div><gcds-text margin-bottom="0" style="margin-top:52px">Step 4 of 4</gcds-text><gcds-heading tag="h2">Line up funding</gcds-heading>` : '<gcds-heading tag="h1">Funding opportunities</gcds-heading>'}<gcds-text margin-bottom="0">These programs match your goal, industry and location. Check each program page to confirm you are eligible.</gcds-text><div class="filters"><strong>Showing ${shown.length} of ${programs.length} sample programs</strong></div><div class="chips">${['All','Canada-wide','Loans','Grants','Ontario'].map(f => `<button class="pill ${state.filter === f ? 'active' : ''}" aria-pressed="${state.filter === f}" data-filter="${f}">${f}</button>`).join('')}</div>${shown.map(p => `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125"><gcds-link href="${p.url}">${p.name}</gcds-link></gcds-heading><div class="actions"><span class="tag ${p.matchClass}">${p.match}</span> ${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div><gcds-text margin-bottom="0" style="margin:32px 0 24px">${p.description}</gcds-text><gcds-details details-title="More details">${programDetails(p, true)}</gcds-details>${programSource(p)}</div>`).join('') || '<gcds-text margin-bottom="0">No sample programs match this filter.</gcds-text>'}`;
+      const browsingFromRoadmap = state.page === 'funding' && !!state.roadmap;
+      const intro = browsingFromRoadmap
+        ? 'Browse all sample programs. These programs are not matched to your roadmap.'
+        : 'These programs match your goal, industry and location. Check each program page to confirm you are eligible.';
+      return `${step ? `<div class="actions">${button('Back to overview','overview','link')}<span style="flex:1"></span>${button('Print roadmap','print')} ${button('Sign in to save roadmap','sign-in','btn')}</div><gcds-text margin-bottom="0" style="margin-top:52px">Step 4 of 4</gcds-text><gcds-heading tag="h2">Line up funding</gcds-heading>` : '<gcds-heading tag="h1">Funding opportunities</gcds-heading>'}<gcds-text margin-bottom="0">${intro}</gcds-text>${fundingResults(programs, state.filter, !browsingFromRoadmap)}`;
     }
     function funding() {
       if (state.page === 'funding-chat') {
@@ -818,7 +838,7 @@
         const suggestions = state.fundingSample ? `<div class="suggestions" role="group" aria-label="Suggested questions">${chips(['How do I apply?'])}</div>` : '';
         return `<div class="split"><section class="split-chat" aria-label="Conversation"><div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}${error}</div>${composer(true, suggestions)}</section><section class="funding-results" aria-label="${state.fundingStep ? 'Line up funding' : 'Funding opportunities'}"><div class="page">${fundingContent(state.fundingStep)}</div></section></div>`;
       }
-      return `<div class="page">${fundingContent(state.page === 'funding-step')}</div><div class="fixed-compose"><div class="fixed-compose-inner"><div class="suggestions" role="group" aria-label="Suggested questions">${chips(['Build a roadmap for my business','Which program should I apply to first?'])}</div>${composer()}${disclaimer}</div></div>`;
+      return `<div class="page" id="funding">${state.roadmap ? '<gcds-link href="#roadmap-funding" data-action="roadmap-funding">Back to roadmap funding</gcds-link>' : ''}${fundingContent(state.page === 'funding-step')}</div><div class="fixed-compose"><div class="fixed-compose-inner"><div class="suggestions" role="group" aria-label="Suggested questions">${chips(['Build a roadmap for my business','Which program should I apply to first?'])}</div>${composer()}${disclaimer}</div></div>`;
     }
     let composerResizeObserver;
     function scrollChatToEnd() {
@@ -853,14 +873,14 @@
       if (composerResizeObserver) composerResizeObserver.disconnect();
       renderNav();
       app.classList.toggle('chat-workspace', ['live-chat','hiring','address','address-confirm','address-done','application'].includes(state.page));
-      app.classList.toggle('docked-workspace', ['roadmaps','applications','messages','message','overview','funding','funding-step'].includes(state.page));
+      app.classList.toggle('docked-workspace', ['roadmaps','applications','messages','message','overview','roadmap-funding','funding','funding-step'].includes(state.page));
       app.classList.toggle('split-workspace', state.page === 'funding-chat');
       app.classList.toggle('home-question', state.page === 'home');
       const samePage = render.lastPage === state.page;
       const paneScroll = [...app.querySelectorAll('.split > section')].map(section => section.scrollTop);
       render.lastPage = state.page;
       app.style.minHeight = samePage ? `${app.offsetHeight}px` : '';
-      app.innerHTML = state.page === 'home' ? home() : ['live-chat','hiring'].includes(state.page) ? liveChat() : ['address','address-confirm','address-done','application'].includes(state.page) ? chatPage() : state.page === 'roadmaps' ? roadmaps() : state.page === 'applications' ? applications() : state.page === 'messages' ? messagesPage() : state.page === 'message' ? messagePage() : state.page === 'overview' ? overview() : ['funding','funding-step','funding-chat'].includes(state.page) ? funding() : `<div class="page"><gcds-heading tag="h1">Business profile</gcds-heading>${button('New conversation','home')}</div>`;
+      app.innerHTML = state.page === 'home' ? home() : ['live-chat','hiring'].includes(state.page) ? liveChat() : ['address','address-confirm','address-done','application'].includes(state.page) ? chatPage() : state.page === 'roadmaps' ? roadmaps() : state.page === 'applications' ? applications() : state.page === 'messages' ? messagesPage() : state.page === 'message' ? messagePage() : state.page === 'overview' ? overview() : state.page === 'roadmap-funding' ? roadmapFunding() : ['funding','funding-step','funding-chat'].includes(state.page) ? funding() : `<div class="page"><gcds-heading tag="h1">Business profile</gcds-heading>${button('New conversation','home')}</div>`;
       const fixedComposer = app.querySelector('.fixed-compose');
       const updateComposerHeight = () => document.documentElement.style.setProperty('--composer-height', `${fixedComposer ? fixedComposer.offsetHeight : 0}px`);
       updateComposerHeight();
@@ -1027,10 +1047,32 @@
       const fromMainNav = !!target.closest('.nav, .mobile-main-link');
       if (fromMobileMenu) mobileNav.shadowRoot.querySelector('gcds-nav-group').open = false;
       if (target.dataset.action === 'mobile-sign-out') { signOut(); app.focus(); return; }
-      if (target.matches('gcds-nav-link[data-action]')) event.preventDefault();
+      if (target.matches('gcds-nav-link[data-action], gcds-link[data-action]')) event.preventDefault();
       if (target.dataset.query) { ask(target.dataset.query); return; }
-      if (target.dataset.filter) { state.filter = target.dataset.filter; render(); document.querySelector(`[data-filter="${state.filter}"]`).focus(); return; }
+      if (target.dataset.filter) {
+        const filter = target.dataset.filter;
+        if (state.page === 'roadmap-funding') state.roadmapFundingFilter = filter;
+        else state.filter = filter;
+        render();
+        app.querySelector(`[data-filter="${filter}"]`).focus();
+        return;
+      }
       const action = target.dataset.action;
+      if (action === 'roadmap-funding' || action === 'browse-roadmap-funding' || action === 'back-to-roadmap') {
+        if (action === 'browse-roadmap-funding') state.filter = 'All';
+        state.page = action === 'back-to-roadmap' ? 'overview' : action === 'browse-roadmap-funding' ? 'funding' : action;
+        render();
+        if (state.page === 'overview') {
+          const link = app.querySelector('#roadmap-funding-link');
+          Promise.all([link.componentOnReady(), link.closest('gcds-heading').componentOnReady()]).then(() => {
+            if (link.isConnected) link.shadowRoot.querySelector('a').focus();
+          });
+        } else {
+          scrollPageTo(0);
+          focusGcdsHeading(app.querySelector('.page gcds-heading[tag="h1"]'));
+        }
+        return;
+      }
       if (action === 'toggle-step') {
         const step = state.roadmap.steps[target.dataset.step];
         step.expanded = !step.expanded;
