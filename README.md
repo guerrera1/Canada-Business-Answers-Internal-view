@@ -50,11 +50,12 @@ Do not commit or share API keys.
 
 Choose **Build a roadmap for my business** below the chat box to start a new conversation.
 Answer four questions and review your answers to build a four-step roadmap.
-Select a step heading to show its checklist. On a funding roadmap, Step 2
-lists matching sample programs based on the business type and stage you entered.
-Select a program name to read its details without leaving the roadmap. These
-are possible matches, not eligibility decisions. Signed-in users can reopen
-their roadmaps and matches from **Roadmaps** until the page reloads.
+Select a step heading to show its checklist. Step 2 lists matching sample
+programs based on the business type and stage you entered. If there are fewer
+than two matches, it adds separately labelled demo examples. Select a program
+name to read its details without leaving the roadmap. The list does not
+confirm eligibility. Signed-in users can reopen their roadmaps from
+**Roadmaps** until the page reloads.
 The city field accepts free text without suggestions. The unused city list
 comes from [GeoNames cities1000](https://download.geonames.org/export/dump/)
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local list

@@ -436,7 +436,7 @@
     const roadmapGoals = {
       'Find funding': [
         ['Estimate your funding needs', 'List project costs and subtract what you can cover yourself.', 'Set a funding target'],
-        ['Find matching programs', 'Review funding opportunities before you make a shortlist.', 'Shortlist funding programs', true],
+        ['Find matching programs', 'Review funding opportunities before you make a shortlist.', 'Shortlist funding programs'],
         ['Check eligibility', 'Confirm which expenses qualify and whether you need approval before spending.', 'Record deadlines and eligible costs'],
         ['Prepare your application', 'Gather quotes, financial statements and a project budget for the program you chose.', 'Submit your application and keep the confirmation']
       ],
@@ -573,9 +573,9 @@
         title: `${q.goal}: ${business} in ${city}`,
         stage: q.stage,
         updated: new Date().toLocaleDateString('en-CA'),
-        steps: roadmapGoals[q.goal].map(([name, description, task, showFunding], i) => ({
+        steps: roadmapGoals[q.goal].map(([name, description, task], i) => ({
           name, description, tasks: i === 0 ? [first, task] : [task], checked: [], expanded: i === 0,
-          ...(showFunding ? { fundingMatches: matchRoadmapPrograms(business, q.stage) } : {})
+          ...(i === 1 ? { fundingMatches: matchRoadmapPrograms(business, q.stage) } : {})
         }))
       };
       if (state.signed) savedRoadmaps.push(roadmap);
@@ -792,12 +792,18 @@
     function programSource(p) {
       return `<gcds-text margin-bottom="0"><gcds-link href="${p.url}">View program website</gcds-link></gcds-text><gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Example date: 2026-08-23 | Program provider: ${p.source}</gcds-text>`;
     }
+    function roadmapProgramList(items) {
+      return `<ul class="roadmap-programs">${items.map(p => `<li><gcds-details details-title="${escapeText(p.name)}">
+        <gcds-text margin-bottom="0">${escapeText(p.description)}</gcds-text>${programDetails(p)}${programSource(p)}
+      </gcds-details></li>`).join('')}</ul>`;
+    }
     function roadmapFunding(matches) {
-      if (!matches.length) return '<gcds-text margin-bottom="0">No sample funding opportunities match this business type and stage.</gcds-text>';
-      return `<gcds-text margin-bottom="0">These sample funding opportunities may fit your business. Check the program requirements before applying.</gcds-text>
-        <ul class="roadmap-programs">${matches.map(p => `<li><gcds-details details-title="${escapeText(p.name)}">
-          <gcds-text margin-bottom="0">${escapeText(p.description)}</gcds-text>${programDetails(p)}${programSource(p)}
-        </gcds-details></li>`).join('')}</ul>`;
+      const exampleCount = 2 - matches.length;
+      const examples = exampleCount > 0 ? programs.filter(p => !matches.includes(p)).slice(0, exampleCount) : [];
+      return `${matches.length
+        ? `<gcds-heading tag="h4" margin-bottom="0">Possible funding matches</gcds-heading><gcds-text margin-bottom="0">These sample programs may fit your business. Check the program requirements before applying.</gcds-text>${roadmapProgramList(matches)}`
+        : '<gcds-text margin-bottom="0">No sample funding opportunities match this business type and stage.</gcds-text>'}
+        ${examples.length ? `<gcds-heading tag="h4" margin-bottom="0">Demo examples</gcds-heading><gcds-text margin-bottom="0">These programs are examples, not profile matches. They do not indicate eligibility.</gcds-text>${roadmapProgramList(examples)}` : ''}`;
     }
     function fundingContent(step = false) {
       const shown = programs.filter(p => state.filter === 'All' || p.category === state.filter || p.tags.includes(state.filter));
