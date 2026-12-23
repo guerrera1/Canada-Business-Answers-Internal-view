@@ -366,7 +366,8 @@
       return `<div class="center"><gcds-heading tag="h1" margin-bottom="100">${state.signed ? 'Good afternoon, John' : 'Good afternoon'}</gcds-heading><gcds-text margin-bottom="0" text-role="secondary" class="subtitle">${state.signed ? 'How can I help Dutton Ranch Inc. today?' : 'I assist businesses to achieve their goals. How can I help today?'}</gcds-text>${composer()}<div class="suggestions" role="group" aria-label="Suggestions">${chips([roadmapQuestion, ...suggestions])}</div>${disclaimer}</div>`;
     }
     const bubble = text => `<gcds-text margin-bottom="0" character-limit="false" class="bubble chat-message">${escapeText(text)}</gcds-text>`;
-    const thinking = '<gcds-text margin-bottom="0" text-role="secondary" class="chat-status" role="status">Thinking<span class="thinking-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></gcds-text>';
+    const thinkingDots = '<span class="thinking-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>';
+    const thinking = `<gcds-text margin-bottom="0" text-role="secondary" class="chat-status" role="status">Thinking${thinkingDots}</gcds-text>`;
     const exampleReplyDelay = 1200;
     function respondAfterDelay(apply) {
       const requestId = ++state.requestId;
@@ -723,7 +724,7 @@
         : `<div class="response"><span class="visually-hidden">Assistant: </span><gcds-text margin-bottom="0" class="chat-message">${escapeText(message.content)}</gcds-text>${feedback(`message-${index}`)}</div>`).join('');
       const error = state.error ? `<div class="chat-error" role="alert"><gcds-text margin-bottom="0">${escapeText(state.error)}</gcds-text> ${state.messages.at(-1)?.role === 'user' ? button('Retry','retry-chat') : ''}</div>` : '';
       const hiringQuestionOpen = state.page === 'hiring' && !state.busy && state.messages.length === hiringMessages.length;
-      const roadmapProgress = state.intake?.step !== undefined ? `<gcds-text id="roadmap-build-message" margin-bottom="0" text-role="secondary" class="chat-status" aria-hidden="true" hidden><span></span><span class="thinking-dots"><span>…</span></span></gcds-text>
+      const roadmapProgress = state.intake?.step !== undefined ? `<gcds-text id="roadmap-build-message" margin-bottom="0" text-role="secondary" class="chat-status" aria-hidden="true" hidden><span></span>${thinkingDots}</gcds-text>
         <span id="roadmap-build-announcement" class="visually-hidden" role="status"></span>` : '';
       return `<div class="chat" ${roadmapProgress ? '' : 'aria-live="polite"'}>${messages}${state.busy ? thinking : ''}${error}${roadmapProgress}</div>${hiringQuestionOpen || state.intake ? adaptiveComposer() : composer(true, incorporateSuggestions())}`;
     }
