@@ -809,7 +809,7 @@
         const suggestions = state.fundingSample ? `<div class="suggestions" role="group" aria-label="Suggested questions">${chips(['How do I apply?'])}</div>` : '';
         return `<div class="split"><section class="split-chat" aria-label="Conversation"><div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}${error}</div>${composer(true, suggestions)}</section><section class="funding-results" aria-label="${state.fundingStep ? 'Line up funding' : 'Funding opportunities'}"><div class="page">${fundingContent(state.fundingStep)}</div></section></div>`;
       }
-      return `<div class="page" id="${state.roadmap ? 'roadmap-funding' : 'funding'}">${fundingContent(state.page === 'funding-step')}</div><div class="fixed-compose"><div class="fixed-compose-inner"><div class="suggestions" role="group" aria-label="Suggested questions">${chips(['Build a roadmap for my business','Which program should I apply to first?'])}</div>${composer()}${disclaimer}</div></div>`;
+      return `<div class="page" id="${state.roadmap ? 'roadmap-funding' : 'funding'}">${fundingContent(state.page === 'funding-step')}</div><div class="fixed-compose"><div class="fixed-compose-inner"><div class="suggestions" role="group" aria-label="Suggested questions">${chips(['Which program should I apply to first?'])}</div>${composer()}${disclaimer}</div></div>`;
     }
     let composerResizeObserver;
     function scrollChatToEnd() {
