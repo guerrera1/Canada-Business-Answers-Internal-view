@@ -52,10 +52,10 @@ Choose **Build a roadmap for my business** below the chat box to start a new con
 Answer four questions and review your answers to build a four-step roadmap.
 Select a step heading to show its checklist. On a funding roadmap, the
 **Step 2: Find matching programs** link opens a separate page with the
-shortlist checklist and sample programs that match the business type and stage
-you entered. Open **More details** to review a program in the app. If nothing
-matches, you can browse all sample opportunities instead. Signed-in users
-can reopen their roadmaps from **Roadmaps** until the page reloads.
+shortlist checklist and at least two sample programs. Matches for the business
+type and stage you entered appear first, with other samples added when needed.
+Open **More details** to review a program in the app. Signed-in users can reopen
+their roadmaps from **Roadmaps** until the page reloads.
 The city field accepts free text without suggestions. The unused city list
 comes from [GeoNames cities1000](https://download.geonames.org/export/dump/)
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local list
