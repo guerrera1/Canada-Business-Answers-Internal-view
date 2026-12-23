@@ -49,9 +49,12 @@ For optional OpenAI chat, follow the API key instructions in [RUN.txt](RUN.txt).
 Do not commit or share API keys.
 
 Choose **Build a roadmap for my business** below the chat box to start a new conversation.
-After four questions, the prototype opens a roadmap with four steps. Select a
-step heading to show its checklist. Signed-in users can reopen new roadmaps
-from **Roadmaps** until the page reloads.
+Answer four questions and review your answers to build a four-step roadmap.
+Select a step heading to show its checklist. On a funding roadmap, Step 2
+lists matching sample programs based on the business type and stage you entered.
+Select a program name to read its details without leaving the roadmap. These
+are possible matches, not eligibility decisions. Signed-in users can reopen
+their roadmaps and matches from **Roadmaps** until the page reloads.
 The city field accepts free text without suggestions. The unused city list
 comes from [GeoNames cities1000](https://download.geonames.org/export/dump/)
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local list

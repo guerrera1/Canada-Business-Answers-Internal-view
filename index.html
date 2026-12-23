@@ -164,6 +164,7 @@
     .card gcds-text, .card .action-line { margin: var(--gcds-spacing-100) 0; }
     .program-details gcds-text { margin: 0; }
     .program-details ul { margin: 0 0 var(--gcds-spacing-300); padding-inline-start: var(--gcds-spacing-400); }
+    .roadmap-programs { padding-inline-start: var(--gcds-spacing-300); }
     .muted { color: #595959; font-size: 18px; }
     .actions { display: flex; gap: var(--gcds-spacing-150); align-items: center; flex-wrap: wrap; }
     .card.row { display: flex; align-items: center; justify-content: space-between; gap: var(--gcds-spacing-250); }
@@ -435,7 +436,7 @@
     const roadmapGoals = {
       'Find funding': [
         ['Estimate your funding needs', 'List project costs and subtract what you can cover yourself.', 'Set a funding target'],
-        ['Find matching programs', 'Use the Business Benefits Finder to search by location, industry and business stage.', 'Shortlist funding programs'],
+        ['Find matching programs', 'Review funding opportunities before you make a shortlist.', 'Shortlist funding programs', true],
         ['Check eligibility', 'Confirm which expenses qualify and whether you need approval before spending.', 'Record deadlines and eligible costs'],
         ['Prepare your application', 'Gather quotes, financial statements and a project budget for the program you chose.', 'Submit your application and keep the confirmation']
       ],
@@ -572,8 +573,9 @@
         title: `${q.goal}: ${business} in ${city}`,
         stage: q.stage,
         updated: new Date().toLocaleDateString('en-CA'),
-        steps: roadmapGoals[q.goal].map(([name, description, task], i) => ({
-          name, description, tasks: i === 0 ? [first, task] : [task], checked: [], expanded: i === 0
+        steps: roadmapGoals[q.goal].map(([name, description, task, showFunding], i) => ({
+          name, description, tasks: i === 0 ? [first, task] : [task], checked: [], expanded: i === 0,
+          ...(showFunding ? { fundingMatches: matchRoadmapPrograms(business, q.stage) } : {})
         }))
       };
       if (state.signed) savedRoadmaps.push(roadmap);
@@ -766,19 +768,40 @@
         } else if (i === 0) {
           tasks = `<gcds-checkboxes name="registration" legend="Registration tasks" options='[{"id":"register","value":"register","label":"Register with the Registraire des entreprises","checked":true},{"id":"permits","value":"permits","label":"Find other permits and licences for your activities in Quebec","checked":true}]'></gcds-checkboxes>`;
         }
-        return `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125">${heading}</gcds-heading><gcds-text margin-bottom="0">${step.description}</gcds-text>${tasks}<gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Last updated: ${roadmap?.updated || '2026-08-23'}</gcds-text></div>`;
+        return `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125">${heading}</gcds-heading><gcds-text margin-bottom="0">${step.description}</gcds-text>${step.fundingMatches ? roadmapFunding(step.fundingMatches) : ''}${tasks}<gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Last updated: ${roadmap?.updated || '2026-08-23'}</gcds-text></div>`;
       }).join('');
       const save = roadmap && state.signed ? button('View roadmaps','roadmaps') : button('Sign in to save roadmap','sign-in','btn');
       return `<div class="page"><div class="actions">${button('Start over','create-roadmap','link')}<span style="flex:1"></span>${button('Print roadmap','print')} ${save}</div><gcds-heading tag="h1" margin-top="650">Your roadmap</gcds-heading><gcds-heading tag="h2">Overview</gcds-heading><gcds-text margin-bottom="0">${summary}</gcds-text>${cards}</div>${composer(true)}`;
     }
     const programs = [
-      {name:'BDC Financing for Tech Companies', tags:['Loan','Canada-wide'], category:'Loans', match:'✓ Top match', matchClass:'match', source:'BDC', url:'https://www.bdc.ca/en/financing', description:'BDC’s Loan for Tech Companies provides flexible, non-dilutive growth financing for Canadian technology businesses.', offers:'Loans for businesses in the technology sector.', eligibility:'Canadian technology businesses.', reason:'You run an operating technology services business.', deadline:'January 20th, 2027'},
-      {name:'BDC Growth and Transition Capital', tags:['Grant','Canada-wide'], category:'Grants', match:'Strong match', matchClass:'strong-match', source:'BDC', url:'https://www.bdc.ca/en/financing', description:'Explore financing options to support your business growth.', offers:'Growth financing for established Canadian companies.', eligibility:'Established Canadian businesses that are growing or changing ownership.', reason:'Your business is past the start-up stage.', deadline:'June 28th, 2027'},
-      {name:'NRC Industrial Research Assistance Program (IRAP)', tags:['Loan','Canada-wide'], category:'Loans', match:'Possible match', matchClass:'possible-match', source:'NRC', url:'https://nrc.canada.ca/en/support-technology-innovation/nrc-irap', description:'Explore the NRC Industrial Research Assistance Program for support with technology innovation.', offers:'Advice and funding for innovative technology projects.', eligibility:'Canadian small and medium businesses with 500 or fewer employees.', reason:'You build technology for clients. Less likely if you only provide services.', deadline:'May 1st, 2027'}
+      {name:'BDC Financing for Tech Companies', tags:['Loan','Canada-wide'], category:'Loans', match:'✓ Top match', matchClass:'match', source:'BDC', url:'https://www.bdc.ca/en/financing', description:'BDC’s Loan for Tech Companies provides flexible, non-dilutive growth financing for Canadian technology businesses.', offers:'Loans for businesses in the technology sector.', eligibility:'Canadian technology businesses.', reason:'You run an operating technology services business.', deadline:'January 20th, 2027',
+        businessType:'technology', stages:['Operating', 'Expanding']},
+      {name:'BDC Growth and Transition Capital', tags:['Grant','Canada-wide'], category:'Grants', match:'Strong match', matchClass:'strong-match', source:'BDC', url:'https://www.bdc.ca/en/financing', description:'Explore financing options to support your business growth.', offers:'Growth financing for established Canadian companies.', eligibility:'Established Canadian businesses that are growing or changing ownership.', reason:'Your business is past the start-up stage.', deadline:'June 28th, 2027',
+        stages:['Expanding']},
+      {name:'NRC Industrial Research Assistance Program (IRAP)', tags:['Loan','Canada-wide'], category:'Loans', match:'Possible match', matchClass:'possible-match', source:'NRC', url:'https://nrc.canada.ca/en/support-technology-innovation/nrc-irap', description:'Explore the NRC Industrial Research Assistance Program for support with technology innovation.', offers:'Advice and funding for innovative technology projects.', eligibility:'Canadian small and medium businesses with 500 or fewer employees.', reason:'You build technology for clients. Less likely if you only provide services.', deadline:'May 1st, 2027',
+        businessType:'technology', stages:['Starting up', 'Operating', 'Expanding']}
     ];
+    function matchRoadmapPrograms(business, stage) {
+      // The sample catalog is Canada-wide, so the city does not narrow these matches.
+      const businessType = business.toLowerCase();
+      return programs.filter(p => p.stages.includes(stage) && (!p.businessType || p.businessType === businessType));
+    }
+    function programDetails(p, showDemoReason = false) {
+      return `<div class="program-details"><gcds-text margin-bottom="0"><strong>What it offers</strong></gcds-text><ul><li>${escapeText(p.offers)}</li></ul><gcds-text margin-bottom="0"><strong>Who is eligible</strong></gcds-text><ul><li>${escapeText(p.eligibility)}</li></ul>${showDemoReason ? `<gcds-text margin-bottom="0"><strong>Why it’s a top match</strong></gcds-text><ul><li>${escapeText(p.reason)}</li></ul>` : ''}<gcds-text margin-bottom="0"><strong>Deadline to apply</strong><br>${escapeText(p.deadline)}</gcds-text></div>`;
+    }
+    function programSource(p) {
+      return `<gcds-text margin-bottom="0"><gcds-link href="${p.url}">View program website</gcds-link></gcds-text><gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Example date: 2026-08-23 | Program provider: ${p.source}</gcds-text>`;
+    }
+    function roadmapFunding(matches) {
+      if (!matches.length) return '<gcds-text margin-bottom="0">No sample funding opportunities match this business type and stage.</gcds-text>';
+      return `<gcds-text margin-bottom="0">These sample funding opportunities may fit your business. Check the program requirements before applying.</gcds-text>
+        <ul class="roadmap-programs">${matches.map(p => `<li><gcds-details details-title="${escapeText(p.name)}">
+          <gcds-text margin-bottom="0">${escapeText(p.description)}</gcds-text>${programDetails(p)}${programSource(p)}
+        </gcds-details></li>`).join('')}</ul>`;
+    }
     function fundingContent(step = false) {
       const shown = programs.filter(p => state.filter === 'All' || p.category === state.filter || p.tags.includes(state.filter));
-      return `${step ? `<div class="actions">${button('Back to overview','overview','link')}<span style="flex:1"></span>${button('Print roadmap','print')} ${button('Sign in to save roadmap','sign-in','btn')}</div><gcds-text margin-bottom="0" style="margin-top:52px">Step 4 of 4</gcds-text><gcds-heading tag="h2">Line up funding</gcds-heading>` : '<gcds-heading tag="h1">Funding opportunities</gcds-heading>'}<gcds-text margin-bottom="0">These programs match your goal, industry and location. Check each program page to confirm you are eligible.</gcds-text><div class="filters"><strong>Showing ${shown.length} of ${programs.length} sample programs</strong></div><div class="chips">${['All','Canada-wide','Loans','Grants','Ontario'].map(f => `<button class="pill ${state.filter === f ? 'active' : ''}" aria-pressed="${state.filter === f}" data-filter="${f}">${f}</button>`).join('')}</div>${shown.map(p => `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125"><gcds-link href="${p.url}">${p.name}</gcds-link></gcds-heading><div class="actions"><span class="tag ${p.matchClass}">${p.match}</span> ${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div><gcds-text margin-bottom="0" style="margin:32px 0 24px">${p.description}</gcds-text><gcds-details details-title="More details"><div class="program-details"><gcds-text margin-bottom="0"><strong>What it offers</strong></gcds-text><ul><li>${escapeText(p.offers)}</li></ul><gcds-text margin-bottom="0"><strong>Who is eligible</strong></gcds-text><ul><li>${escapeText(p.eligibility)}</li></ul><gcds-text margin-bottom="0"><strong>Why it’s a top match</strong></gcds-text><ul><li>${escapeText(p.reason)}</li></ul><gcds-text margin-bottom="0"><strong>Deadline to apply</strong><br>${escapeText(p.deadline)}</gcds-text></div></gcds-details><gcds-text margin-bottom="0"><gcds-link href="${p.url}">View program website</gcds-link></gcds-text><gcds-text margin-bottom="0" text-role="secondary" size="small" class="muted">Example date: 2026-08-23 | Program provider: ${p.source}</gcds-text></div>`).join('') || '<gcds-text margin-bottom="0">No sample programs match this filter.</gcds-text>'}`;
+      return `${step ? `<div class="actions">${button('Back to overview','overview','link')}<span style="flex:1"></span>${button('Print roadmap','print')} ${button('Sign in to save roadmap','sign-in','btn')}</div><gcds-text margin-bottom="0" style="margin-top:52px">Step 4 of 4</gcds-text><gcds-heading tag="h2">Line up funding</gcds-heading>` : '<gcds-heading tag="h1">Funding opportunities</gcds-heading>'}<gcds-text margin-bottom="0">These programs match your goal, industry and location. Check each program page to confirm you are eligible.</gcds-text><div class="filters"><strong>Showing ${shown.length} of ${programs.length} sample programs</strong></div><div class="chips">${['All','Canada-wide','Loans','Grants','Ontario'].map(f => `<button class="pill ${state.filter === f ? 'active' : ''}" aria-pressed="${state.filter === f}" data-filter="${f}">${f}</button>`).join('')}</div>${shown.map(p => `<div class="card"><gcds-heading tag="h3" margin-top="0" margin-bottom="125"><gcds-link href="${p.url}">${p.name}</gcds-link></gcds-heading><div class="actions"><span class="tag ${p.matchClass}">${p.match}</span> ${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div><gcds-text margin-bottom="0" style="margin:32px 0 24px">${p.description}</gcds-text><gcds-details details-title="More details">${programDetails(p, true)}</gcds-details>${programSource(p)}</div>`).join('') || '<gcds-text margin-bottom="0">No sample programs match this filter.</gcds-text>'}`;
     }
     function funding() {
       if (state.page === 'funding-chat') {
