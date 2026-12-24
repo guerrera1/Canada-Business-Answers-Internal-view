@@ -1026,8 +1026,12 @@
       if (state.page !== 'funding-chat') state.page = 'live-chat';
       render();
       scrollChatToEnd();
+      const mockupReply = 'Hi, this is a mock-up and not a working chatbot.';
       try {
-        if (location.protocol === 'file:') throw new Error('Open this page through the local server at http://localhost:8765/ instead of opening the HTML file directly.');
+        if (location.protocol === 'file:') {
+          if (requestId === state.requestId) state.messages.push({ role: 'assistant', content: mockupReply });
+          return;
+        }
         const history = state.messages.slice(-20);
         if (state.roadmap && history.length === state.messages.length) {
           const { title, stage, steps } = state.roadmap;
@@ -1043,7 +1047,8 @@
           signal: state.controller.signal
         });
         if (!response.headers.get('content-type')?.includes('application/json')) {
-          throw new Error('The chat server is unavailable or returned an invalid response. Start the local server using RUN.txt.');
+          if (requestId === state.requestId) state.messages.push({ role: 'assistant', content: mockupReply });
+          return;
         }
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || `The server returned an error (${response.status}).`);
@@ -1051,7 +1056,8 @@
         if (requestId === state.requestId) state.messages.push({ role: 'assistant', content: result.reply });
       } catch (error) {
         if (requestId === state.requestId && error.name !== 'AbortError') {
-          state.error = error instanceof TypeError ? 'Cannot reach the local server. Start it using the instructions in RUN.txt.' : error instanceof Error ? error.message : 'The assistant could not be reached.';
+          if (error instanceof TypeError || error?.name === 'TypeError') state.messages.push({ role: 'assistant', content: mockupReply });
+          else state.error = error instanceof Error ? error.message : 'The assistant could not be reached.';
         }
       } finally {
         if (requestId === state.requestId) {
