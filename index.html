@@ -828,7 +828,9 @@
         ? 'This is an example conversation with pre-written responses to demonstrate how the chat looks and behaves. Select a suggestion or send any message to interact.'
         : state.page === 'live-chat' && state.roadmapDemo
           ? 'This example demonstrates how the message composer adapts to collect different types of input based on the question being asked.'
-          : 'This is an example conversation with pre-written responses to demonstrate how the chat looks and behaves.';
+          : state.page === 'hiring' || state.sampleConversation || state.messages[0]?.content === incorporateQuestion
+            ? 'This is an example conversation with pre-written responses to demonstrate how the chat looks and behaves.'
+            : 'This is an interactive <strong>MOCK-UP</strong> and <strong>NOT</strong> a working chatbot.';
       const demoNotice = `<gcds-alert class="demo-alert" alert-role="warning" heading="Example conversation" hide-close-btn><gcds-text margin-bottom="0">${demoNoticeText}</gcds-text></gcds-alert>`;
       const messages = state.messages.map((message, index) => message.role === 'user'
         ? bubble(message.content)
