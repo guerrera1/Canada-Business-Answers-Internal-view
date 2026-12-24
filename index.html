@@ -352,7 +352,7 @@
         const selected = state.activeSidebar === `conversation:${action}`;
         return `<gcds-nav-link href="#${action}" data-action="${action}" ${selected ? 'current' : ''}>${label}</gcds-nav-link>`;
       };
-      side.innerHTML = state.signed ? `<div class="conversations"><gcds-side-nav label="Conversations"><span slot="home" hidden></span><gcds-nav-group menu-label="Conversations" open-trigger="Conversations" close-trigger="Conversations" ${state.conversationsOpen ? 'open' : ''}>${conversationLink('Expanding into Quebec','overview')}${conversationLink('Update my mailing address','address')}${conversationLink('Hiring a junior developer','hiring')}</gcds-nav-group></gcds-side-nav></div>` : `<div class="side-section"><gcds-heading tag="h4" margin-top="0">Tailor your experience</gcds-heading><gcds-text margin-bottom="0">Sign in with your My ISED account to save roadmaps and conversations, view messages, and manage your business profile.</gcds-text>${button('Sign in','sign-in','btn')}</div>`;
+      side.innerHTML = state.signed ? `<div class="conversations"><gcds-side-nav label="Conversations"><span slot="home" hidden></span><gcds-nav-group menu-label="Conversations" open-trigger="Conversations" close-trigger="Conversations" ${state.conversationsOpen ? 'open' : ''}>${conversationLink('Update my mailing address','address')}${conversationLink('Hiring a junior developer','hiring')}</gcds-nav-group></gcds-side-nav></div>` : `<div class="side-section"><gcds-heading tag="h4" margin-top="0">Tailor your experience</gcds-heading><gcds-text margin-bottom="0">Sign in with your My ISED account to save roadmaps and conversations, view messages, and manage your business profile.</gcds-text>${button('Sign in','sign-in','btn')}</div>`;
       const group = side.querySelector('gcds-nav-group');
       if (group) group.addEventListener('click', event => {
         if (event.target === group) state.conversationsOpen = group.open;
@@ -364,7 +364,7 @@
         const selected = state.activeSidebar === `nav:${page}`;
         return `<gcds-nav-link class="mobile-main-link" href="#${page}" data-action="${page}" ${selected ? 'current' : ''}>${label}${count ? ` <span class="badge" aria-hidden="true">${count}</span><span class="visually-hidden">, ${count} unread</span>` : ''}</gcds-nav-link>`;
       }).join('');
-      const account = `<gcds-nav-group class="conversations" menu-label="Conversations" open-trigger="Conversations" close-trigger="Conversations">${conversationLink('Expanding into Quebec','overview')}${conversationLink('Update my mailing address','address')}${conversationLink('Hiring a junior developer','hiring')}</gcds-nav-group><li><button type="button" class="profile" id="mobile-profile" aria-label="Profile settings for John Dutton, Dutton Ranch Inc." aria-haspopup="dialog" aria-controls="profile-settings"><span class="avatar" aria-hidden="true">JD</span><span class="profile-details"><strong>John Dutton</strong><br><span class="muted small">Dutton Ranch Inc.</span></span></button>${button('Sign out','mobile-sign-out')}</li>`;
+      const account = `<gcds-nav-group class="conversations" menu-label="Conversations" open-trigger="Conversations" close-trigger="Conversations">${conversationLink('Update my mailing address','address')}${conversationLink('Hiring a junior developer','hiring')}</gcds-nav-group><li><button type="button" class="profile" id="mobile-profile" aria-label="Profile settings for John Dutton, Dutton Ranch Inc." aria-haspopup="dialog" aria-controls="profile-settings"><span class="avatar" aria-hidden="true">JD</span><span class="profile-details"><strong>John Dutton</strong><br><span class="muted small">Dutton Ranch Inc.</span></span></button>${button('Sign out','mobile-sign-out')}</li>`;
       const items = document.createElement('template');
       items.innerHTML = tasks + account;
       for (const item of items.content.children) item.classList.add('mobile-task');
@@ -412,7 +412,7 @@
       } else if (state.page === 'application') {
         html = bubble('Check my Nuans application status') + (state.busy ? thinking : `<gcds-text margin-bottom="0">Here is the latest update on your Nuans application.</gcds-text><div class="card"><div class="actions"><strong>Nuans application</strong><span style="flex:1"></span><span class="tag status">Under review</span></div><gcds-text margin-bottom="0" size="small" class="small"><strong>Submitted</strong> September 12, 2026</gcds-text><gcds-text margin-bottom="0" size="small" class="small"><strong>Application number</strong> CX-2026-04811</gcds-text><gcds-text margin-bottom="0" size="small" class="small"><strong>Next step</strong> An officer is reviewing your application. You will receive the result by email.</gcds-text><div class="action-line">${button('View in Applications','applications','link')}</div></div><gcds-text margin-bottom="0">Want me to notify you if the status changes?</gcds-text>        ${feedback('application', true)}`);
       }
-              const suggestions = state.busy ? '' : state.page === 'application' ? `<div class="suggestions" role="group" aria-label="Suggested questions">${chips(['Yes, notify me.','How will the officer contact me?'])}</div>` : state.page === 'address' ? `<div class="suggestions"><strong>Try an example</strong><div class="chips"><button type="button" class="chip" data-action="address-example">Use the sample address</button></div></div>` : '';
+              const suggestions = state.busy ? '' : state.page === 'application' ? `<div class="suggestions" role="group" aria-label="Suggested questions">${chips(['Yes, notify me.','How will the officer contact me?'])}</div>` : state.page === 'address' ? `<div class="suggestions" role="group" aria-label="Suggested questions"><div class="chips"><button type="button" class="chip" data-action="address-example">Use the sample address</button></div></div>` : '';
       return `<div class="chat">${html}</div>${composer(true, suggestions)}`;
     }
     const hiringMessages = [
@@ -639,7 +639,7 @@
       </form>`;
     }
     function adaptiveComposer() {
-      const suggestion = state.page === 'hiring' ? `<div class="suggestions"><gcds-button type="button" button-role="secondary" size="small" data-intake="reopen">Pick topics to cover next</gcds-button></div>` : '';
+      const suggestion = state.page === 'hiring' ? `<div class="suggestions" role="group" aria-label="Suggested questions"><div class="chips"><button type="button" class="chip" data-intake="reopen">Pick topics to cover next</button></div></div>` : '';
       return `<div class="fixed-compose"><div class="fixed-compose-inner">
         <div class="adaptive-composer">
           <div class="default-composer" ${state.intake ? 'hidden' : ''}>${composer(false, suggestion)}</div>
