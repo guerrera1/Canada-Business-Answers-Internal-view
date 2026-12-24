@@ -142,6 +142,14 @@
     .chat-workspace > .chat > :first-child { margin-top: 0; }
     .bubble { margin: 0 0 var(--gcds-spacing-650) auto; width: fit-content; max-width: 75%; background: #f1f1f2; padding: var(--gcds-spacing-225) var(--gcds-spacing-300); border-radius: 16px; line-height: 1.6; }
     .chat-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .chat-rich { line-height: 1.6; overflow-wrap: anywhere; }
+    .chat-rich > :first-child { margin-top: 0; }
+    .chat-rich > :last-child { margin-bottom: 0; }
+    .chat-rich gcds-text { margin: 0 0 var(--gcds-spacing-200); }
+    .chat-rich .chat-heading { font-family: "Lato", "Noto Sans", Arial, sans-serif; font-size: 1.15em; font-weight: 700; line-height: 1.35; margin: var(--gcds-spacing-300) 0 var(--gcds-spacing-125); color: var(--gcds-text-primary); }
+    .chat-rich .chat-list { margin: 0 0 var(--gcds-spacing-250); padding-inline-start: var(--gcds-spacing-400); }
+    .chat-rich .chat-list li { margin-bottom: var(--gcds-spacing-100); }
+    .chat-rich .chat-list li:last-child { margin-bottom: 0; }
     gcds-text.chat-message { margin: 0; }
     gcds-text.bubble { margin: 0 0 var(--gcds-spacing-650) auto; }
     .chat-status { color: #595959; }
@@ -293,7 +301,7 @@
       { id: 'roadmap-saved', unread: false, from: 'Canada Business Answers', date: 'August 23, 2026', subject: 'Your roadmap “Expanding into Quebec” was saved', preview: 'You can return to your roadmap at any time to track your progress.', body: ['Hello John Dutton,', 'Your roadmap “Expanding into Quebec” has been saved to your account.', 'It includes 4 steps to help you expand your IT business into Quebec. You can return at any time to mark steps as complete and find related programs and services.', 'Canada Business Answers'], action: ['Open roadmap', 'overview'] },
       { id: 'profile-updated', unread: false, from: 'My ISED account', date: 'July 30, 2026', subject: 'Your business profile was updated', preview: 'Changes were made to your business profile. If you did not make these changes, contact us.', body: ['Hello John Dutton,', 'The business profile for Dutton Ranch Inc. was updated on July 30, 2026.', 'If you made this change, no further action is required. If you did not make this change, contact us right away so we can help secure your account.', 'My ISED account'], action: ['View business profile', 'profile'] }
     ];
-    const state = { signed: !new URLSearchParams(location.search).has('signed-out'), page: 'home', intake: null, filter: 'All', feedback: {}, navOpen: true, conversationsOpen: true, activeSidebar: 'nav:home', messages: [], sampleConversation: false, fundingSample: false, fundingStep: false, busy: false, error: '', requestId: 0, controller: null, addressMessage: '', addressDraft: '', addressNotice: '', messageId: '' };
+    const state = { signed: !new URLSearchParams(location.search).has('signed-out'), page: 'home', intake: null, filter: 'All', feedback: {}, navOpen: true, conversationsOpen: true, activeSidebar: 'nav:home', messages: [], sampleConversation: false, fundingSample: false, fundingStep: false, growDemoStep: -1, busy: false, error: '', requestId: 0, controller: null, addressMessage: '', addressDraft: '', addressNotice: '', messageId: '' };
     const icons = {
     "013d7":  "data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgMjAgMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJUb2dnbGUgbmF2IGJhciI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik00LjE2NjY3IDIuNUgxNS44MzMzQzE2Ljc1MzggMi41IDE3LjUgMy4yNDYxOSAxNy41IDQuMTY2NjdWMTUuODMzM0MxNy41IDE2Ljc1MzggMTYuNzUzOCAxNy41IDE1LjgzMzMgMTcuNUg0LjE2NjY3QzMuMjQ2MTkgMTcuNSAyLjUgMTYuNzUzOCAyLjUgMTUuODMzM1Y0LjE2NjY3QzIuNSAzLjI0NjE5IDMuMjQ2MTkgMi41IDQuMTY2NjcgMi41WiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzI2Mzc0QSIvPgo8cGF0aCBpZD0iVmVjdG9yXzIiIGQ9Ik03LjUgMi41VjE3LjUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMyNjM3NEEiLz4KPC9nPgo8L3N2Zz4K",
     "045e7":  "data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgMjAgMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJHcm93dGgiPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNMTEuNjY2NyA3Ljk0NjY3VjUuODMzMzNDMTEuNjY2NyA0Ljk0OTI4IDEyLjAxNzkgNC4xMDE0MyAxMi42NDMgMy40NzYzMUMxMy4yNjgxIDIuODUxMTkgMTQuMTE1OSAyLjUgMTUgMi41SDE2LjI1QzE2LjM2MDUgMi41IDE2LjQ2NjUgMi41NDM5IDE2LjU0NDYgMi42MjIwNEMxNi42MjI4IDIuNzAwMTggMTYuNjY2NyAyLjgwNjE2IDE2LjY2NjcgMi45MTY2N1Y0LjE2NjY3QzE2LjY2NjcgNS4wNTA3MiAxNi4zMTU1IDUuODk4NTcgMTUuNjkwNCA2LjUyMzY5QzE1LjA2NTIgNy4xNDg4MSAxNC4yMTc0IDcuNSAxMy4zMzMzIDcuNUMxMi40NDkzIDcuNSAxMS42MDE0IDcuODUxMTkgMTAuOTc2MyA4LjQ3NjMxQzEwLjM1MTIgOS4xMDE0MyAxMCA5Ljk0OTI4IDEwIDEwLjgzMzNDMTAgMTIuNSAxMC44MzMzIDEzLjMzMzMgMTAuODMzMyAxNUMxMC44MzMzIDE1LjkwMTUgMTAuNTQwOSAxNi43Nzg4IDEwIDE3LjUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9ImJsYWNrIi8+CjxwYXRoIGlkPSJWZWN0b3JfMiIgZD0iTTMuMzMzMzMgNy41QzMuOTUyMzcgNy4wMzU3MiA0LjY4ODQ3IDYuNzUyOTkgNS40NTkxNCA2LjY4MzVDNi4yMjk4MiA2LjYxNDAxIDcuMDA0NjIgNi43NjA1IDcuNjk2NzIgNy4xMDY1NUM4LjM4ODgzIDcuNDUyNjEgOC45NzA5IDcuOTg0NTUgOS4zNzc3MSA4LjY0Mjc5QzkuNzg0NTIgOS4zMDEwMiAxMCAxMC4wNTk1IDEwIDEwLjgzMzNDOS4zODA5NiAxMS4yOTc2IDguNjQ0ODYgMTEuNTgwMyA3Ljg3NDE5IDExLjY0OThDNy4xMDM1MiAxMS43MTkzIDYuMzI4NzIgMTEuNTcyOCA1LjYzNjYxIDExLjIyNjhDNC45NDQ1IDEwLjg4MDcgNC4zNjI0MyAxMC4zNDg4IDMuOTU1NjIgOS42OTA1NUMzLjU0ODgxIDkuMDMyMzEgMy4zMzMzMyA4LjI3MzggMy4zMzMzMyA3LjVaIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSJibGFjayIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik00LjE2NjY3IDE3LjVIMTUuODMzMyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iYmxhY2siLz4KPC9nPgo8L3N2Zz4K",
@@ -357,7 +365,7 @@
     }
     const roadmapQuestion = 'Build a roadmap for my business';
     function home() {
-      const suggestions = state.signed ? ['Check my Nuans application status','Update my mailing address'] : [incorporateQuestion];
+      const suggestions = state.signed ? ['Check my Nuans application status', growQuestion] : [incorporateQuestion];
       return `<div class="center"><gcds-heading tag="h1" margin-bottom="100">${state.signed ? 'Good afternoon, John' : 'Good afternoon'}</gcds-heading><gcds-text margin-bottom="0" text-role="secondary" class="subtitle">${state.signed ? 'How can I help Dutton Ranch Inc. today?' : 'I assist businesses to achieve their goals. How can I help today?'}</gcds-text>${composer()}<div class="suggestions" role="group" aria-label="Suggestions">${chips([roadmapQuestion, ...suggestions])}</div>${disclaimer}</div>`;
     }
     const bubble = text => `<gcds-text margin-bottom="0" character-limit="false" class="bubble chat-message">${escapeText(text)}</gcds-text>`;
@@ -709,21 +717,107 @@
       'How are taxes different?': 'As a sole proprietor, you report business income on your personal income tax return (T1) using form T2125. It is taxed at your personal rates, which rise as your income increases.\n\nA corporation files its own return (T2). Eligible active business income may qualify for the small business deduction, which brings the combined federal and Ontario rate to about 12.2% on the first $500,000.\n\nYou then pay personal tax on money you take out of the corporation as salary or dividends. An accountant can help you plan the right mix.',
       'How do I incorporate in Ontario?': '1. Choose a name, or use a numbered corporation.\n2. If you choose a name, get an Ontario-biased Nuans name search report.\n3. File articles of incorporation through the Ontario Business Registry.\n4. Register for a business number and the tax accounts you need with the Canada Revenue Agency.\n5. Set up your corporate records, such as bylaws, a minute book and a register of directors and shareholders.\n\nWould you like me to build a roadmap for these steps?'
     };
+    const growQuestion = 'How can I grow my business';
+    const growConversation = [
+      {
+        prompt: growQuestion,
+        reply: 'Most Canadian businesses grow through four core levers. Pick **one priority** for the next 6–12 months to focus your effort.\n\n### Ways to grow\n- **Grow existing revenue** — refine pricing, add recurring services or bundle offers.\n- **Enter new markets** — expand into another province or export with the **Trade Commissioner Service**.\n- **Boost productivity** — invest in software, automation or equipment to serve more customers.\n- **Expand your team** — hire key roles or tap into student and co-op wage subsidies.\n\n### Recommended first step\nCheck which **financing or grant programs** match your goal before spending. Want to explore funding options first?'
+      },
+      {
+        prompt: 'What funding and financing options can help?',
+        reply: 'Several federal and partner programs help established Canadian businesses scale.\n\n### Loans & financing\n- **BDC Financing** — flexible loans for working capital, equipment, tech upgrades and expansion.\n- **Canada Small Business Financing Program (CSBFP)** — government-backed loans through participating lenders for equipment and property.\n\n### Grants & innovation support\n- **NRC IRAP** — advisory support and funding for innovative technology projects.\n- **Regional Development Agencies** (e.g., **FedDev Ontario**, **PrairiesCan**, **CED**) — grants and repayable contributions for scaling and market expansion.\n\nCompare matching programs in **Funding opportunities** or the **Business Benefits Finder**. Planning to expand into another province?'
+      },
+      {
+        prompt: 'How do I expand into another province?',
+        reply: 'Expanding across provincial borders comes down to four key checks.\n\n### Interprovincial checklist\n1. **Extra-provincial registration** — register your corporation in each province where you have a physical presence or staff.\n2. **Permits & licences** — search **BizPaL** for provincial and municipal requirements.\n3. **Sales tax** — check if you must register for **QST** (Quebec) or **PST** (BC, SK, MB) alongside **GST/HST**.\n4. **Local compliance** — review provincial employment standards and Quebec **French-language rules** if applicable.\n\n### Looking outside Canada?\nUse the **Trade Commissioner Service** and **CanExport SMEs** for market insights and export funding. Ready to look at hiring support?'
+      },
+      {
+        prompt: 'What support is available for hiring as I scale?',
+        reply: 'Use federal and provincial programs to lower hiring costs and speed up onboarding.\n\n### Recruiting & wage subsidies\n- **Job Bank** — post jobs for free and check local wage benchmarks.\n- **Student Work Placement Program (SWPP)** & **Canada Summer Jobs** — wage subsidies for eligible students and youth.\n- **Provincial training grants** (e.g., **Canada-Ontario Job Grant**) — cost-shared funding to upskill new or current staff.\n\n### Before day one\nConfirm your **CRA payroll account**, deduction remittances and provincial **workers’ compensation** coverage.\n\nWant a concise summary of your next steps?'
+      },
+      {
+        prompt: 'Can you summarize my next steps?',
+        reply: 'Here is your **4-step growth plan** to get started:\n\n### Next steps\n1. **Choose one priority** — pick your main 6–12 month focus (new market, productivity or hiring).\n2. **Shortlist funding** — identify 2–3 matching programs in **Funding opportunities** and confirm deadlines before spending.\n3. **Clear compliance early** — verify extra-provincial registration, **BizPaL** permits and sales tax rules.\n4. **Prep for hiring** — line up wage subsidies and confirm **CRA payroll** setup before making an offer.\n\n### Turn this into a checklist\nStart a new conversation and select **Build a roadmap for my business** to track each step.'
+      }
+    ];
+    const growWrapUp = '### End of sample conversation\nThat wraps up this growth demo. To try another flow, start a **New conversation**, select **Build a roadmap for my business**, or open **Funding opportunities**.';
+    const formatInline = text => escapeText(text).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    function formatAssistantMessage(text) {
+      const blocks = [];
+      let listType = null;
+      let listItems = [];
+      let paraLines = [];
+      const flushList = () => {
+        if (!listItems.length) return;
+        blocks.push(`<${listType} class="chat-list">${listItems.map(item => `<li>${formatInline(item)}</li>`).join('')}</${listType}>`);
+        listType = null;
+        listItems = [];
+      };
+      const flushPara = () => {
+        if (!paraLines.length) return;
+        blocks.push(`<gcds-text margin-bottom="0">${paraLines.map(formatInline).join('<br>')}</gcds-text>`);
+        paraLines = [];
+      };
+      for (const rawLine of String(text).split('\n')) {
+        const line = rawLine.trim();
+        if (!line) {
+          flushPara();
+          flushList();
+          continue;
+        }
+        const heading = line.match(/^#{2,3}\s+(.+)$/);
+        if (heading) {
+          flushPara();
+          flushList();
+          blocks.push(`<h3 class="chat-heading">${formatInline(heading[1])}</h3>`);
+          continue;
+        }
+        const bullet = line.match(/^(?:[-•])\s+(.+)$/);
+        if (bullet) {
+          flushPara();
+          if (listType && listType !== 'ul') flushList();
+          listType = 'ul';
+          listItems.push(bullet[1]);
+          continue;
+        }
+        const ordered = line.match(/^\d+\.\s+(.+)$/);
+        if (ordered) {
+          flushPara();
+          if (listType && listType !== 'ol') flushList();
+          listType = 'ol';
+          listItems.push(ordered[1]);
+          continue;
+        }
+        flushList();
+        paraLines.push(line);
+      }
+      flushPara();
+      flushList();
+      return `<div class="chat-rich">${blocks.join('')}</div>`;
+    }
     function incorporateSuggestions() {
       if (state.busy || state.messages[0]?.content !== incorporateQuestion) return '';
       const asked = state.messages.filter(m => m.role === 'user').map(m => m.content);
       const next = Object.keys(incorporateAnswers).filter(q => !asked.includes(q)).slice(0, 3);
       return next.length ? `<div class="suggestions" role="group" aria-label="Suggested questions">${chips(next)}</div>` : '';
     }
+    function chatSuggestions() {
+      if (state.busy) return '';
+      if (state.growDemoStep >= 0) {
+        const next = growConversation[state.growDemoStep + 1];
+        return next ? `<div class="suggestions" role="group" aria-label="Suggested questions">${chips([next.prompt])}</div>` : '';
+      }
+      return incorporateSuggestions();
+    }
     function liveChat() {
       const messages = state.messages.map((message, index) => message.role === 'user'
         ? bubble(message.content)
-        : `<div class="response"><span class="visually-hidden">Assistant: </span><gcds-text margin-bottom="0" class="chat-message">${escapeText(message.content)}</gcds-text>${feedback(`message-${index}`)}</div>`).join('');
+        : `<div class="response"><span class="visually-hidden">Assistant: </span>${formatAssistantMessage(message.content)}${feedback(`message-${index}`)}</div>`).join('');
       const error = state.error ? `<div class="chat-error" role="alert"><gcds-text margin-bottom="0">${escapeText(state.error)}</gcds-text> ${state.messages.at(-1)?.role === 'user' ? button('Retry','retry-chat') : ''}</div>` : '';
       const hiringQuestionOpen = state.page === 'hiring' && !state.busy && state.messages.length === hiringMessages.length;
       const roadmapProgress = state.intake?.step !== undefined ? `<gcds-text id="roadmap-build-message" margin-bottom="0" text-role="secondary" class="chat-status" aria-hidden="true" hidden><span></span>${thinkingDots}</gcds-text>
         <span id="roadmap-build-announcement" class="visually-hidden" role="status"></span>` : '';
-      return `<div class="chat" ${roadmapProgress ? '' : 'aria-live="polite"'}>${messages}${state.busy ? thinking : ''}${error}${roadmapProgress}</div>${hiringQuestionOpen || state.intake ? adaptiveComposer() : composer(true, incorporateSuggestions())}`;
+      return `<div class="chat" ${roadmapProgress ? '' : 'aria-live="polite"'}>${messages}${state.busy ? thinking : ''}${error}${roadmapProgress}</div>${hiringQuestionOpen || state.intake ? adaptiveComposer() : composer(true, chatSuggestions())}`;
     }
     function roadmaps() {
       const created = savedRoadmaps.map((roadmap, i) => {
@@ -883,6 +977,7 @@
       state.sampleConversation = false;
       state.fundingSample = false;
       state.fundingStep = false;
+      state.growDemoStep = -1;
       state.intake = null;
     }
     function scrollAddressChatToEnd() {
@@ -901,6 +996,7 @@
       state.controller = new AbortController();
       state.busy = true;
       state.error = '';
+      state.growDemoStep = -1;
       if (state.page !== 'funding-chat') state.page = 'live-chat';
       render();
       scrollChatToEnd();
@@ -954,6 +1050,23 @@
         state.error = 'Messages must be 4000 characters or fewer.';
         state.page = ['funding', 'funding-chat'].includes(state.page) ? 'funding-chat' : 'live-chat';
         render();
+        return;
+      }
+      const normalized = question.trim().replace(/\?+$/, '').toLowerCase();
+      if (state.page === 'home' && normalized === growQuestion.toLowerCase()) {
+        resetConversation();
+        state.page = 'live-chat';
+        state.growDemoStep = 0;
+        state.messages.push({ role: 'user', content: question.trim() });
+        respondAfterDelay(() => state.messages.push({ role: 'assistant', content: growConversation[0].reply }));
+        return;
+      }
+      if (state.page === 'live-chat' && state.growDemoStep >= 0) {
+        const nextStep = state.growDemoStep + 1;
+        const reply = growConversation[nextStep]?.reply || growWrapUp;
+        state.growDemoStep = nextStep;
+        state.messages.push({ role: 'user', content: question.trim() });
+        respondAfterDelay(() => state.messages.push({ role: 'assistant', content: reply }));
         return;
       }
       const scripted = Object.keys(incorporateAnswers).find(q => q.toLowerCase() === question.trim().toLowerCase());
