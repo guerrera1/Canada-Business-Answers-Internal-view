@@ -991,6 +991,10 @@
     }
     function resetConversation({ preserveRoadmap = false } = {}) {
       cancelRoadmapBuild();
+      if (state.pendingReply) {
+        clearTimeout(state.pendingReply);
+        state.pendingReply = null;
+      }
       if (!preserveRoadmap) state.roadmap = null;
       state.requestId++;
       if (state.controller) state.controller.abort();
@@ -1027,9 +1031,27 @@
       render();
       scrollChatToEnd();
       const mockupReply = 'This is an interactive **MOCK-UP** and **NOT** a working chatbot.';
+      const mockupReplyDelay = 2000;
+      const startedAt = Date.now();
+      const page = state.page;
+      let fallbackPending = false;
+      const scheduleMockupFallback = () => {
+        if (requestId !== state.requestId) return;
+        fallbackPending = true;
+        state.controller = null;
+        const remaining = Math.max(0, mockupReplyDelay - (Date.now() - startedAt));
+        state.pendingReply = setTimeout(() => {
+          state.pendingReply = null;
+          if (requestId !== state.requestId || state.page !== page) return;
+          state.busy = false;
+          state.messages.push({ role: 'assistant', content: mockupReply });
+          render();
+          scrollChatToEnd();
+        }, remaining);
+      };
       try {
         if (location.protocol === 'file:') {
-          if (requestId === state.requestId) state.messages.push({ role: 'assistant', content: mockupReply });
+          scheduleMockupFallback();
           return;
         }
         const history = state.messages.slice(-20);
@@ -1047,7 +1069,7 @@
           signal: state.controller.signal
         });
         if (!response.headers.get('content-type')?.includes('application/json')) {
-          if (requestId === state.requestId) state.messages.push({ role: 'assistant', content: mockupReply });
+          scheduleMockupFallback();
           return;
         }
         const result = await response.json();
@@ -1056,11 +1078,11 @@
         if (requestId === state.requestId) state.messages.push({ role: 'assistant', content: result.reply });
       } catch (error) {
         if (requestId === state.requestId && error.name !== 'AbortError') {
-          if (error instanceof TypeError || error?.name === 'TypeError') state.messages.push({ role: 'assistant', content: mockupReply });
+          if (error instanceof TypeError || error?.name === 'TypeError') scheduleMockupFallback();
           else state.error = error instanceof Error ? error.message : 'The assistant could not be reached.';
         }
       } finally {
-        if (requestId === state.requestId) {
+        if (!fallbackPending && requestId === state.requestId) {
           state.busy = false;
           state.controller = null;
           render();
