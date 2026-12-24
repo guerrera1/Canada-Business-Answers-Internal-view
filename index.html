@@ -417,27 +417,27 @@
     }
     const hiringMessages = [
       { role: 'user', content: 'I want to hire a junior developer for my business. Where should I start?' },
-      { role: 'assistant', content: 'Start by defining the work you need help with, the skills that are essential on day one, and the support you can provide. Decide whether the position will be full-time, part-time or a fixed-term role, and set a realistic budget for compensation and equipment.' },
+      { role: 'assistant', content: 'Start by locking down the **scope, schedule and budget** before you post the role.\n\n### Before you post\n- **Define the work** — list the core tasks they will own and the skills needed on day one.\n- **Plan mentorship** — confirm who will review code and support onboarding.\n- **Choose the arrangement** — decide on **full-time, part-time or fixed-term**.\n- **Set your budget** — factor in salary, payroll contributions and equipment.' },
       { role: 'user', content: 'What should I include in the job posting?' },
-      { role: 'assistant', content: 'Describe the team, the main responsibilities, the location or remote-work expectations, and the skills needed for the role. Separate essential requirements from skills the candidate can learn on the job. Include the compensation range and explain how to apply.' },
+      { role: 'assistant', content: 'Keep the posting clear, realistic and focused on what the role actually requires.\n\n### Essentials to include\n- **Role & team** — summarize the team, key responsibilities and **location or remote expectations**.\n- **Must-haves vs. nice-to-haves** — separate day-one requirements from skills they can learn on the job.\n- **Compensation** — include a clear **pay range**.\n- **How to apply** — list the steps and how to request accommodations.' },
       { role: 'user', content: 'How can I make the hiring process fair for junior candidates?' },
-      { role: 'assistant', content: 'Use the same job-related criteria for every applicant and ask consistent interview questions. Allow candidates to demonstrate skills through school, personal or volunteer projects, not only paid experience. Provide reasonable accommodations and tell candidates what to expect at each stage.' },
+      { role: 'assistant', content: 'Standardize how you evaluate applicants and focus on **demonstrated potential**, not just past job titles.\n\n### Fair hiring practices\n- **Use consistent criteria** — score every candidate against the same job-related rubric and interview questions.\n- **Value non-work projects** — accept **school, personal or volunteer projects** alongside paid experience.\n- **Support candidates** — offer **reasonable accommodations** and outline what to expect at each stage.' },
       { role: 'user', content: 'What should I prepare before making an offer?' },
-      { role: 'assistant', content: 'Confirm your budget and the intended start date, and prepare a written offer that describes pay, hours, location and other relevant terms. Review the employment standards and payroll obligations that apply to your business and location before hiring.' },
+      { role: 'assistant', content: 'Finalize the terms in writing and confirm your legal obligations before sending the offer.\n\n### Offer checklist\n- **Confirm logistics** — lock in your **budget** and target **start date**.\n- **Draft a written offer** — state pay, hours, work location, start date and key employment terms.\n- **Check compliance** — review applicable **employment standards** and **payroll obligations** for your jurisdiction.' },
       { role: 'user', content: 'Do I need to think about payroll before they start?' },
-      { role: 'assistant', content: 'Yes. Plan how you will register and administer payroll, make the required deductions, issue pay statements and keep records. The details depend on your circumstances; check current guidance from the Canada Revenue Agency and the employment standards authority for your jurisdiction.' },
+      { role: 'assistant', content: '**Yes.** Set up your payroll process before the employee’s first pay period.\n\n### Payroll setup\n- **Register early** — open a **CRA payroll program account** if you do not have one.\n- **Plan deductions** — withhold and remit **CPP, EI and income tax** on time.\n- **Maintain records** — issue pay statements and keep required payroll records.\n\nCheck current guidance from the **Canada Revenue Agency** and your provincial or territorial **employment standards** authority.' },
       { role: 'user', content: 'What would a good first week look like?' },
-      { role: 'assistant', content: 'Before the first day, arrange the developer’s equipment, accounts and access. Introduce the team, explain how you communicate and review work, and assign a small, well-scoped task. Schedule time for questions and regular check-ins so the new employee can get support.' },
+      { role: 'assistant', content: 'Focus week one on **readiness, clarity and an early win**.\n\n### First-week plan\n- **Before day one** — prepare equipment, accounts and code/tool access.\n- **Orient to the team** — introduce colleagues and explain how you communicate and review work.\n- **Assign a starter task** — give a small, well-scoped task to build momentum.\n- **Schedule check-ins** — set regular time for questions and feedback.' },
       { role: 'user', content: 'Can you summarize the next steps?' },
-      { role: 'assistant', content: '1. Define the role, working arrangements and budget.\n2. Write an inclusive job posting and choose consistent selection criteria.\n3. Interview candidates and prepare an offer.\n4. Check applicable employment and payroll requirements.\n5. Set up equipment, access and an onboarding plan.\n\nI can go deeper on any of these. What would you like help with next? Select “Pick topics to cover next” or type your own question.' }
+      { role: 'assistant', content: 'Here is your **5-step hiring plan**:\n\n### Next steps\n1. **Scope & budget** — define the role, work arrangement and total budget.\n2. **Post & standardize** — write an inclusive job posting and set consistent evaluation criteria.\n3. **Interview & offer** — assess candidates fairly and prepare a written offer.\n4. **Confirm compliance** — check employment standards and set up **CRA payroll**.\n5. **Plan week one** — arrange equipment, access and a structured onboarding plan.\n\nWant to go deeper? Select **Pick topics to cover next** or type your own question below.' }
     ];
     const intakeQuestion = 'What would you like help with?';
     const intakeSub = 'Select all that apply';
     const intakeOptions = [
-      ['posting', 'Writing the job posting', 'Job posting: list 3 to 5 essential skills and keep nice-to-haves separate. Include the pay range, whether the role is remote, and how to request accommodations. You can post for free on Job Bank.'],
-      ['recruit', 'Finding candidates', 'Finding candidates: post on Job Bank, contact college and university co-op offices, and reach out to coding bootcamps and newcomer employment services in your area.'],
-      ['subsidies', 'Wage subsidies and grants', 'Wage subsidies: look at Canada Summer Jobs and the Student Work Placement Program if you hire a student, and Youth Employment and Skills Strategy programs for young people facing barriers. Eligibility and intake dates vary.'],
-      ['payroll', 'Payroll and deductions', 'Payroll: open a payroll program account with the Canada Revenue Agency before the first pay. Then withhold and remit CPP contributions, EI premiums and income tax. The CRA payroll deductions online calculator can help.']
+      ['posting', 'Writing the job posting', '### Writing the job posting\n- **Focus on essentials** — list **3 to 5 must-have skills** and keep nice-to-haves separate.\n- **Share key details** — include the **pay range**, remote/hybrid expectations and how to request accommodations.\n- **Post for free** — list the role on **Job Bank**.'],
+      ['recruit', 'Finding candidates', '### Finding candidates\n- **Job Bank** — post your opening for free and reach Canadian job seekers.\n- **Schools & co-op** — connect with college and university **co-op offices**.\n- **Local pipelines** — reach out to **coding bootcamps** and **newcomer employment services** in your area.'],
+      ['subsidies', 'Wage subsidies and grants', '### Wage subsidies and grants\n- **Student hiring** — explore **Canada Summer Jobs** and the **Student Work Placement Program (SWPP)**.\n- **Youth support** — check **Youth Employment and Skills Strategy** programs for young people facing barriers.\n- **Check timing** — eligibility rules and intake dates vary by program.'],
+      ['payroll', 'Payroll and deductions', '### Payroll and deductions\n- **Open an account** — register a **CRA payroll program account** before the first pay.\n- **Remit deductions** — withhold and remit **CPP contributions, EI premiums and income tax**.\n- **Calculate amounts** — use the **CRA Payroll Deductions Online Calculator**.']
     ];
     const newIntake = () => ({ selected: [], text: '', custom: false, collapsed: false });
     const intakeLabel = id => intakeOptions.find(option => option[0] === id)[1];
@@ -671,8 +671,8 @@
       const labels = q.selected.map(intakeLabel);
       const answer = [labels.join(', '), text].filter(Boolean).join('. ');
       const parts = intakeOptions.filter(([id]) => q.selected.includes(id)).map(([, , reply]) => reply);
-      if (text) parts.push(`You also mentioned: “${text}”. Ask me a follow-up question about it below and I’ll go into the details.`);
-      answerIntake(answer, `Here’s where to focus next.\n\n${parts.join('\n\n')}`);
+      if (text) parts.push(`### Your question\nYou also mentioned: “${text}”. Send a follow-up question below and I’ll go into more detail.`);
+      answerIntake(answer, `Here is where to focus next:\n\n${parts.join('\n\n')}`);
     }
     function animateIntake(form, from, pinToBottom = false) {
       form.getAnimations().forEach(animation => animation.cancel());
@@ -818,13 +818,11 @@
       return incorporateSuggestions();
     }
     function liveChat() {
-      const demoNoticeText = state.page === 'live-chat'
-        ? (state.growDemoStep >= 0
-          ? 'This is an example conversation with pre-written responses to demonstrate how the chat looks and behaves. Select a suggestion or send any message to interact.'
-          : state.roadmapDemo
-            ? 'This example demonstrates how the message composer adapts to collect different types of input based on the question being asked.'
-            : '')
-        : '';
+      const demoNoticeText = (state.page === 'hiring' || (state.page === 'live-chat' && (state.growDemoStep >= 0 || state.sampleConversation)))
+        ? 'This is an example conversation with pre-written responses to demonstrate how the chat looks and behaves. Select a suggestion or send any message to interact.'
+        : state.page === 'live-chat' && state.roadmapDemo
+          ? 'This example demonstrates how the message composer adapts to collect different types of input based on the question being asked.'
+          : '';
       const demoNotice = demoNoticeText
         ? `<gcds-alert class="demo-alert" alert-role="warning" heading="Example conversation" hide-close-btn><gcds-text margin-bottom="0">${demoNoticeText}</gcds-text></gcds-alert>`
         : '';
