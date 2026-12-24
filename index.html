@@ -1026,7 +1026,7 @@
       if (state.page !== 'funding-chat') state.page = 'live-chat';
       render();
       scrollChatToEnd();
-      const mockupReply = 'Hi, this is a mock-up and not a working chatbot.';
+      const mockupReply = 'This is an interactive **MOCK-UP** and **NOT** a working chatbot.';
       try {
         if (location.protocol === 'file:') {
           if (requestId === state.requestId) state.messages.push({ role: 'assistant', content: mockupReply });
