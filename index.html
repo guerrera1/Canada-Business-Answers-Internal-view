@@ -165,6 +165,7 @@
     @keyframes thinking-dot { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .thinking-dots span { animation: none; } }
     .chat-error { border-left: 4px solid #b3192e; padding: var(--gcds-spacing-150) var(--gcds-spacing-200); background: #fff1f2; }
+    .demo-alert { margin-bottom: var(--gcds-spacing-400); }
     .response { margin-bottom: var(--gcds-spacing-400); }
     .feedback { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gcds-spacing-150); font-size: 18px; color: #595959; margin: var(--gcds-spacing-300) 0 var(--gcds-spacing-600); }
     .feedback gcds-text, .chat-error gcds-text { margin: 0; }
@@ -816,6 +817,9 @@
       return incorporateSuggestions();
     }
     function liveChat() {
+      const demoNotice = state.page === 'live-chat' && state.growDemoStep >= 0
+        ? '<gcds-alert class="demo-alert" alert-role="warning" heading="Example conversation" hide-close-btn><gcds-text margin-bottom="0">This is an example conversation with pre-written responses to demonstrate how the chat works. Select a suggested question or send any message to continue.</gcds-text></gcds-alert>'
+        : '';
       const messages = state.messages.map((message, index) => message.role === 'user'
         ? bubble(message.content)
         : `<div class="response"><span class="visually-hidden">Assistant: </span>${formatAssistantMessage(message.content)}${feedback(`message-${index}`)}</div>`).join('');
@@ -823,7 +827,7 @@
       const hiringQuestionOpen = state.page === 'hiring' && !state.busy && state.messages.length === hiringMessages.length;
       const roadmapProgress = state.intake?.step !== undefined ? `<gcds-text id="roadmap-build-message" margin-bottom="0" text-role="secondary" class="chat-status" aria-hidden="true" hidden><span></span>${thinkingDots}</gcds-text>
         <span id="roadmap-build-announcement" class="visually-hidden" role="status"></span>` : '';
-      return `<div class="chat" ${roadmapProgress ? '' : 'aria-live="polite"'}>${messages}${state.busy ? thinking : ''}${error}${roadmapProgress}</div>${hiringQuestionOpen || state.intake ? adaptiveComposer() : composer(true, chatSuggestions())}`;
+      return `<div class="chat" ${roadmapProgress ? '' : 'aria-live="polite"'}>${demoNotice}${messages}${state.busy ? thinking : ''}${error}${roadmapProgress}</div>${hiringQuestionOpen || state.intake ? adaptiveComposer() : composer(true, chatSuggestions())}`;
     }
     function roadmaps() {
       const created = savedRoadmaps.map((roadmap, i) => {
@@ -1367,7 +1371,7 @@
     let gcdsReady = false;
     const checkGcds = () => { document.querySelector('#gcds-error').hidden = gcdsReady && !!document.querySelector('#gcds-styles').sheet; };
     const gcdsTimeout = setTimeout(checkGcds, 10000);
-    Promise.all(['gcds-button', 'gcds-heading', 'gcds-text', 'gcds-input', 'gcds-select', 'gcds-header', 'gcds-top-nav', 'gcds-details', 'gcds-link', 'gcds-checkboxes', 'gcds-side-nav', 'gcds-nav-group', 'gcds-nav-link'].map(name => customElements.whenDefined(name))).then(() => {
+    Promise.all(['gcds-alert', 'gcds-button', 'gcds-heading', 'gcds-text', 'gcds-input', 'gcds-select', 'gcds-header', 'gcds-top-nav', 'gcds-details', 'gcds-link', 'gcds-checkboxes', 'gcds-side-nav', 'gcds-nav-group', 'gcds-nav-link'].map(name => customElements.whenDefined(name))).then(() => {
       gcdsReady = true;
       clearTimeout(gcdsTimeout);
       if (document.readyState === 'complete') checkGcds();
