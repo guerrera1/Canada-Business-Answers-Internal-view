@@ -197,7 +197,25 @@
     .message-header { border-bottom: 1px solid #ddd; padding-bottom: var(--gcds-spacing-200); margin-bottom: var(--gcds-spacing-300); }
     .message-body gcds-text { margin-bottom: var(--gcds-spacing-200); }
     .success { border-left: 7px solid #1c6b3f; padding: var(--gcds-spacing-150) var(--gcds-spacing-300); }
-    .split { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 0; min-height: 0; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 0; min-height: 0; overflow-x: clip; }
+    .split.split-entering .split-chat { animation: split-chat-in 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .split.split-entering .funding-results { animation: split-results-in 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    @keyframes split-chat-in {
+      from { opacity: 0; transform: translateX(-32px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes split-results-in {
+      from { opacity: 0.65; transform: translateX(-28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes split-chat-in-mobile {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes split-results-in-mobile {
+      from { opacity: 0.7; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .split-workspace { padding-top: 0; }
     .split > section { position: relative; min-width: 0; min-height: 0; overflow-y: auto; }
     /* Desktop: header, main and footer scroll together with the page; the sidebar stays in view. */
@@ -213,11 +231,14 @@
     [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) {
       .sidebar { transition: none; }
+      .split.split-entering .split-chat, .split.split-entering .funding-results { animation: none; }
     }
     @media (max-width: 800px) {
       body { font-size: 18px; }
       .layout.nav-collapsed { --sidebar-width: 77px; } .center { margin-top: 100px; }
       .split-workspace { height: auto; } .split { grid-template-columns: 1fr; flex: none; } .split > section { overflow-y: visible; } .split-chat { border-right: 0; border-bottom: 1px solid #ddd; }
+      .split.split-entering .split-chat { animation-name: split-chat-in-mobile; }
+      .split.split-entering .funding-results { animation-name: split-results-in-mobile; }
     }
     @media screen and (width < 48em) {
       .layout, .layout.nav-collapsed { --sidebar-width: 0px; }
@@ -911,7 +932,7 @@
       const back = state.roadmap ? '<gcds-link href="#roadmap-overview" data-action="back-to-roadmap">Back to roadmap</gcds-link>' : '';
       return `${back}${step ? `<div class="actions">${button('Back to overview','overview','link')}<span style="flex:1"></span>${button('Print roadmap','print')}</div><gcds-text margin-bottom="0" style="margin-top:52px">Step 4 of 4</gcds-text><gcds-heading tag="h2">Line up funding</gcds-heading>` : '<gcds-heading tag="h1">Funding opportunities</gcds-heading>'}<gcds-text margin-bottom="0">These programs match your goal, industry and location. Check each program page to confirm you are eligible.</gcds-text>${fundingResults(state.roadmap ? state.roadmapFundingFilter : state.filter)}`;
     }
-    function funding() {
+    function funding(entering = false) {
       if (state.page === 'funding-chat') {
         const messages = state.messages.map((message, index) => message.role === 'user'
           ? bubble(message.content)
@@ -919,7 +940,7 @@
         const error = state.error ? `<div class="chat-error" role="alert"><gcds-text margin-bottom="0">${escapeText(state.error)}</gcds-text> ${state.messages.at(-1)?.role === 'user' ? button('Retry','retry-chat') : ''}</div>` : '';
         const askedHowToApply = state.messages.some(m => m.role === 'user' && m.content.trim().toLowerCase() === 'how do i apply?');
         const suggestions = !state.busy && state.fundingSample && !askedHowToApply ? `<div class="suggestions" role="group" aria-label="Suggested questions">${chips(['How do I apply?'])}</div>` : '';
-        return `<div class="split"><section class="split-chat" aria-label="Conversation"><div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}${error}</div>${composer(true, suggestions)}</section><section class="funding-results" aria-label="${state.fundingStep ? 'Line up funding' : 'Funding opportunities'}"><div class="page">${fundingContent(state.fundingStep)}</div></section></div>`;
+        return `<div class="split${entering ? ' split-entering' : ''}"><section class="split-chat" aria-label="Conversation"><div class="chat" aria-live="polite">${messages}${state.busy ? thinking : ''}${error}</div>${composer(true, suggestions)}</section><section class="funding-results" aria-label="${state.fundingStep ? 'Line up funding' : 'Funding opportunities'}"><div class="page">${fundingContent(state.fundingStep)}</div></section></div>`;
       }
       return `<div class="page" id="${state.roadmap ? 'roadmap-funding' : 'funding'}">${fundingContent(state.page === 'funding-step')}</div><div class="fixed-compose"><div class="fixed-compose-inner"><div class="suggestions" role="group" aria-label="Suggested questions">${chips(['Which program should I apply to first?'])}</div>${composer()}${disclaimer}</div></div>`;
     }
@@ -960,10 +981,18 @@
       app.classList.toggle('split-workspace', state.page === 'funding-chat');
       app.classList.toggle('home-question', state.page === 'home');
       const samePage = render.lastPage === state.page;
+      const enteringSplit = !samePage && state.page === 'funding-chat';
       const paneScroll = [...app.querySelectorAll('.split > section')].map(section => section.scrollTop);
       render.lastPage = state.page;
       app.style.minHeight = samePage ? `${app.offsetHeight}px` : '';
-      app.innerHTML = state.page === 'home' ? home() : ['live-chat','hiring'].includes(state.page) ? liveChat() : ['address','address-confirm','address-done','application'].includes(state.page) ? chatPage() : state.page === 'roadmaps' ? roadmaps() : state.page === 'applications' ? applications() : state.page === 'messages' ? messagesPage() : state.page === 'message' ? messagePage() : state.page === 'overview' ? overview() : ['roadmap-funding','funding','funding-step','funding-chat'].includes(state.page) ? funding() : `<div class="page"><gcds-heading tag="h1">Business profile</gcds-heading>${button('New conversation','home')}</div>`;
+      app.innerHTML = state.page === 'home' ? home() : ['live-chat','hiring'].includes(state.page) ? liveChat() : ['address','address-confirm','address-done','application'].includes(state.page) ? chatPage() : state.page === 'roadmaps' ? roadmaps() : state.page === 'applications' ? applications() : state.page === 'messages' ? messagesPage() : state.page === 'message' ? messagePage() : state.page === 'overview' ? overview() : ['roadmap-funding','funding','funding-step','funding-chat'].includes(state.page) ? funding(enteringSplit) : `<div class="page"><gcds-heading tag="h1">Business profile</gcds-heading>${button('New conversation','home')}</div>`;
+      if (enteringSplit) {
+        const split = app.querySelector('.split.split-entering');
+        let finished = 0;
+        split?.addEventListener('animationend', event => {
+          if (event.target.parentElement === split && ++finished >= 2) split.classList.remove('split-entering');
+        });
+      }
       const fixedComposer = app.querySelector('.fixed-compose');
       const updateComposerHeight = () => document.documentElement.style.setProperty('--composer-height', `${fixedComposer ? fixedComposer.offsetHeight : 0}px`);
       updateComposerHeight();
