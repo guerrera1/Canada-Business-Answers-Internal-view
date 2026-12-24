@@ -824,16 +824,12 @@
       return incorporateSuggestions();
     }
     function liveChat() {
-      const demoNoticeText = (state.page === 'hiring' || (state.page === 'live-chat' && state.sampleConversation))
-        ? 'This is an example conversation with pre-written responses to demonstrate how the chat looks and behaves.'
-        : state.page === 'live-chat' && state.growDemoStep >= 0
-          ? 'This is an example conversation with pre-written responses to demonstrate how the chat looks and behaves. Select a suggestion or send any message to interact.'
-          : state.page === 'live-chat' && state.roadmapDemo
-            ? 'This example demonstrates how the message composer adapts to collect different types of input based on the question being asked.'
-            : '';
-      const demoNotice = demoNoticeText
-        ? `<gcds-alert class="demo-alert" alert-role="warning" heading="Example conversation" hide-close-btn><gcds-text margin-bottom="0">${demoNoticeText}</gcds-text></gcds-alert>`
-        : '';
+      const demoNoticeText = state.page === 'live-chat' && state.growDemoStep >= 0
+        ? 'This is an example conversation with pre-written responses to demonstrate how the chat looks and behaves. Select a suggestion or send any message to interact.'
+        : state.page === 'live-chat' && state.roadmapDemo
+          ? 'This example demonstrates how the message composer adapts to collect different types of input based on the question being asked.'
+          : 'This is an example conversation with pre-written responses to demonstrate how the chat looks and behaves.';
+      const demoNotice = `<gcds-alert class="demo-alert" alert-role="warning" heading="Example conversation" hide-close-btn><gcds-text margin-bottom="0">${demoNoticeText}</gcds-text></gcds-alert>`;
       const messages = state.messages.map((message, index) => message.role === 'user'
         ? bubble(message.content)
         : `<div class="response"><span class="visually-hidden">Assistant: </span>${formatAssistantMessage(message.content)}${feedback(`message-${index}`)}</div>`).join('');
